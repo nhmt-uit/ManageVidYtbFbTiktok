@@ -1,0 +1,65 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Cứ đến Tết, nhà nào cũng bày một mâm quả giữa nhà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí thắc mắc: Nhà mình bày chuối với bưởi, sao nhà dì trong miền Nam lại bày mãng cầu, dừa, xoài vậy bà?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà cười: Vì ông bà mình ngày xưa hay gửi lời chúc vào tên quả.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Trong Nam, người ta bày mãng cầu, sung, dừa, đu đủ, xoài.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Đọc nối lại thành: Cầu sung, vừa đủ xài. Chúc cả năm vừa đủ tiêu, không thiếu thốn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Còn ngoài Bắc, nải chuối xanh nằm dưới đáy, quả bưởi ở giữa, hồng, quýt xếp xung quanh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Nải chuối xoè ra như bàn tay, nâng đỡ cả mâm. Hồng, quýt đỏ cam, ý gửi lời chúc thành đạt.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Nhưng lạ là, nhiều nhà ở trong Nam lại kiêng chuối ngày Tết, vì giọng miền Nam sẽ nói là chúi, chứ không phải chuối. Và nó cứ nghe như chúi nhủi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Cùng một quả, nơi coi là che chở, nơi lại hơi ne né.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Lưu video lại, để dịp Tết bày mâm quả, gửi lời chúc đến cả nhà nha!",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Nhớ ngày xưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap3/voice/T11.wav"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, cứ giáp Tết, bà lại ngồi bóc một rá hành củ ngoài hiên.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí vừa phụ bà, vừa lau nước mắt: Hành cay xè thế này, sao muối vài ngày lại chua giòn vậy bà?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà cười, bà pha nước muối, đổ ngập hành, thêm chút đường rồi để đó.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Còn lại là việc của những vi khuẩn có lợi, nhỏ xíu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Chúng ăn đường trong hành, rồi nhả ra axit lactic. Axit đó chính là vị chua.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Pha muối cũng quan trọng: ít mặn thì vi khuẩn có hại sinh sôi, mà mặn quá thì vi khuẩn có lợi cũng không làm việc được.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Hành cần phải ngâm chìm trong nước, nên bà lấy một thanh tre đè lên.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Chừng ba bốn ngày, hành vừa chua vừa giòn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ăn cùng với bánh chưng, vị chua hoà hợp với vị nếp, vị béo của thịt mỡ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Có điều phải lưu ý. Khi lấy hành ra chén, nhớ gắp bằng đũa sạch, để hành khỏi nổi váng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Dịp Tết này, nhà bạn muối dưa hành chua mặn, hay thích món củ kiệu chua ngọt hơn?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nhớ ngày xưa",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap2/voice/T12.wav"
+  }
+ ]
+}

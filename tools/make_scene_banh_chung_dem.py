@@ -127,8 +127,8 @@ def poses_markup():
 
 HTML = r"""<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:#000}svg{display:block}
-text{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
-.sub{font-family:"Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;font-weight:800}
+text{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:700}
+.sub{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:700}
 </style></head><body>
 <svg id="s" xmlns="http://www.w3.org/2000/svg" width="__W__" height="__H__" viewBox="0 0 __W__ __H__">
 <defs>
@@ -193,7 +193,7 @@ text{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif}
  <text id="bbig" x="0" y="40" text-anchor="middle" font-size="36" fill="#3b2a20" font-weight="900">19 GIỜ</text>
 </g>
 <g id="title" transform="translate(360,140)">
- <text id="titletext" text-anchor="middle" font-size="82" font-weight="900" stroke-linejoin="round" paint-order="stroke" stroke-width="16"></text>
+ <text id="titletext" text-anchor="middle" font-size="82" font-weight="800" letter-spacing="2" stroke-linejoin="round" paint-order="stroke" stroke-width="9"></text>
 </g>
 <g id="subg" transform="translate(360,930)">
  <text id="subtext" class="sub" text-anchor="middle" font-size="62" fill="#fff" stroke="#3b2a20" stroke-width="12" stroke-linejoin="round" paint-order="stroke"></text>

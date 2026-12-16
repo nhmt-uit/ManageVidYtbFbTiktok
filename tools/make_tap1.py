@@ -256,7 +256,9 @@ def main():
             pg.screenshot(path=os.path.join(tmp, f"f{i:04d}.png"))
         br.close()
         print("lỗi JS:", errs or "không")
-    mp4 = os.path.join(OUT, "tap1.mp4")
+    vdir = os.path.join(os.path.expanduser("~/Documents/My_Project/MakingVideo/OfflineYtb/NepNhaXua"), "20261216 - Bánh chưng luộc thâu đêm")  # kênh Nếp Nhà Xưa trong OfflineYtb
+    os.makedirs(vdir, exist_ok=True)
+    mp4 = os.path.join(vdir, "video.mp4")
     cmd = ["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%04d.png")]
     for lid, _ in LINES:
         cmd += ["-i", os.path.join(VDIR, f"{lid}.wav")]
