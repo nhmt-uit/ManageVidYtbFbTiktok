@@ -1,0 +1,70 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, ban sớm, bà pha một ấm trà nóng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí thắc mắc: Bà ơi, sao bà lại cho ấm trà vào trong trái dừa khô vậy?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà cười: Để trà nóng lâu, không cần điện, cũng không cần phích.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Người ta cưa phần đầu trái dừa khô làm nắp, rồi nạo sạch cơm dừa bên trong, phơi thật khô.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Rồi đặt ấm trà vừa pha vào, đậy nắp lại.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Vỏ dừa dày, lại có lớp xơ xốp, chứa đầy những khe khí nhỏ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Không khí kẹt trong xơ dẫn nhiệt rất kém, nên hơi nóng khó thoát ra ngoài.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Lớp vỏ cứng còn giữ cho ấm khỏi bị va đập.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Người ta còn dùng nó giữ ấm khoai, cơm để đem ra đồng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Tưởng chỉ dùng nhóm bếp, hoá ra vỏ dừa còn có công dụng đó.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Ở chỗ bạn ở, có còn ai giữ ấm trà bằng vỏ trái dừa không?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nhớ ngày xưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap5/voice/T12_full.wav"
+  }
+ ]
+}
