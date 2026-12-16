@@ -1,0 +1,75 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, vào đêm hai mươi tám Tết, nhiều nhà quây quần bên bếp luộc nồi bánh chưng.",
+   "out": "T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí thắc mắc: Bánh gì luộc cả đêm mới xong vậy bà?",
+   "out": "T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bánh chưng khi gói, được siết chặt và dày, nhiệt phải ngấm từ từ vào tận lõi.",
+   "out": "T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Một nồi bánh tận hai ba chục cái, vì đâu phải mỗi nhà mình ăn. Còn dành đem cho bà con, hàng xóm nữa.",
+   "out": "T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Vậy nên nồi bánh chưng bao giờ cũng to, đầy ấp nước. Thường phải mất từ tám đến mười hai tiếng, bánh mới chín từ từ vào trong.",
+   "out": "T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Tối đó bà với bé Tí canh bánh.",
+   "out": "T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Tí buồn ngủ, quên canh lửa, lửa yếu hay tắt giữa chừng, bánh dễ bị không chín đều. May là còn có bà.",
+   "out": "T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Nửa đêm, ông ra thay bà.",
+   "out": "T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Nước cạn, ông châm thêm nước, nhưng phải là nước sôi.",
+   "out": "T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Vì nước lạnh đổ vào, nồi ngừng sôi, bánh dễ bị sượng lõi.",
+   "out": "T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Sáng ra, bánh vừa chín, thơm lừng.",
+   "out": "T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Dịp Tết này, nhà bạn có làm bánh không, hay mua sẵn ngoài tiệm cho nhanh?",
+   "out": "T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Nhớ ngày",
+   "out": "T13.wav"
+  }
+ ]
+}
