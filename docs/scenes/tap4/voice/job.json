@@ -1,0 +1,70 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, cứ đến Tết, nhà nào cũng nấu một nồi bánh nếp thật to.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí thắc mắc: Sao bánh nhà mình hình vuông, còn của dì trong miền Nam lại hình trụ, dài như khúc gỗ vậy bà?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà cười: Ngoài Bắc gói bánh chưng, còn trong Nam họ gói bánh tét.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Bánh chưng dùng lá dong, gói thành khối vuông.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Bánh tét dùng lá chuối, cuộn tròn rồi buộc chặt thành khúc dài.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Bánh chưng dùng dao cắt thành miếng vuông. Còn bánh tét, người ta dùng luôn dây buộc cắt thành khoanh tròn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Nghe nói chữ tét cũng từ cách cắt đó mà ra.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Bánh tét trong Nam còn nhiều kiểu nhân: nhân chuối, nhân đậu đen.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Nhưng lạ là, bóc lớp lá ra, ruột hai loại bánh đều là nếp, đậu xanh và thịt heo.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Tí gật gù: Thì ra khác hình, khác lá, mà vẫn cùng một cái Tết.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Dịp Tết này, nhà bạn gói bánh chưng, hay bánh tét?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nhớ ngày xưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap4/voice/T12_full.wav"
+  }
+ ]
+}
