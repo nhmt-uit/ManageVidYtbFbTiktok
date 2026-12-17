@@ -1,0 +1,70 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, cứ tối đến, bếp nấu xong là bà vùi mấy cục than hồng vào tro bếp.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Tí thắc mắc: Bà ơi, sao bà không dập lửa cho tắt hẳn, mà lại phủ tro lên vậy?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà cười: Để sáng mai còn lửa, khỏi phải nhóm lại từ đầu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Ngày xưa chưa có bật lửa, một que diêm rất quý, nên ông bà giữ lửa như giữ của.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Than hồng để ngoài không khí thì cháy hết rất nhanh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Phủ một lớp tro dày lên, than ít tiếp xúc không khí, nên chỉ âm ỉ cháy chậm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Tro lại dẫn nhiệt kém, nên giữ hơi nóng trong lòng đống than.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Sáng ra, bà gạt lớp tro, thổi nhẹ, than lại hồng lên, rồi bén vào củi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Tro và than, cứ tưởng cháy là không còn liên quan, nhưng lại liên quan đến lạ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Tí gật gù: Thì ra tro không dập lửa, mà là chăn đắp cho lửa ngủ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Ở chỗ bạn ở, có còn nhà nào ủ lửa bằng tro không?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nhớ ngày xưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap6/voice/T12_full.wav"
+  }
+ ]
+}
