@@ -1,0 +1,75 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Xưa, có nhà nuôi cả đàn vịt, vậy mà quanh năm gần như chẳng cần mua mấy cám.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Vụ lúa vừa gặt xong, đồng chỉ còn gốc rạ, nhìn trống trơn, mà bụng vịt cũng trống trơn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Vậy là bà lùa cả đàn ra đồng, cho vịt tự đi kiếm ăn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Hạt lúa rơi sót, con ốc, con cua, con châu chấu, vịt nhặt hết.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Ruộng nào vừa gặt xong thì thả vịt vào, chỉ cần vài ngày, vịt dọn sạch, rồi dời qua ruộng khác.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Cứ theo mùa gặt mà đi, hết cánh đồng này tới cánh đồng kia, nên người ta gọi là vịt chạy đồng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Làm cách này vịt đỡ tốn cám, nhiều nhà kể, ruộng cũng bớt ốc bươu hại lúa mùa vụ sau.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Nhưng bà dặn, ruộng vừa sạ lúa mới, thì không thả vịt vào, vịt ăn sạch mạ non.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ruộng vừa phun thuốc cũng không cho vào, vịt ăn phải ốc cua dính thuốc là hỏng cả đàn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Chừng hai ba tháng theo đồng, vịt béo tròn, rồi bắt đầu đẻ trứng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Chỉ cần nhớ đúng một điều: Ruộng trống thì thả vịt, ruộng có lúa thì vịt tránh ra.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Cánh đồng ở quê bạn, sau mùa gặt, đồng còn thả vịt không?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Cánh đồng này nhặt xong, bà dắt Tí qua đám ruộng mới gặt bên cạnh, kể nó.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap12/voice_goc/T13.wav"
+  }
+ ]
+}
