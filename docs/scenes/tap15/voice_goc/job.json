@@ -1,0 +1,90 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Ông nấu rượu, mà say trước ông lại là con heo.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Gạo nấu thành cơm, rắc men, ủ vô khạp.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Mấy bữa sau thơm nức mũi cả xóm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Đem chưng, hơi bốc lên gặp nước lạnh, nhỏ từng giọt thành rượu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Hồi Tây cấm, ông cố phải ôm chạy ra đám cỏ để giấu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Nên mới có tên rượu đế.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Giờ có giấy phép, khỏi chạy, mà trừ tiền gạo tiền củi, lời còn chút xíu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Được cái còn nguyên nồi hèm, bà tiếc của nên đổ hết cho heo.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ai dè hèm còn hơi men, heo ăn xong lăn ra ngáy, con gà ăn ké gáy lúc nửa đêm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Bà rút kinh nghiệm: hèm nấu lại cho bay hơi, rồi trộn thêm cám, thêm rau.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Heo lớn như thổi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Ba lứa heo xong, bà đếm tiền mỏi tay.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Ông ngó lại chai rượu, làm thinh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Phân heo cho xuống hầm kín ủ, nó nhả ra khí đốt, dẫn ống lên bếp nấu rượu, ông đỡ được tiền củi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Chỉ sợ heo bệnh, heo toang, nên bà rắc vôi, hạn chế người lạ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Rượu ra hèm, hèm nuôi heo, heo nuôi lửa, có lửa rồi thì,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap15/voice_goc/T16.wav"
+  }
+ ]
+}
