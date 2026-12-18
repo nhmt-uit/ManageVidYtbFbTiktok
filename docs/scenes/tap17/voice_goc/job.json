@@ -1,0 +1,100 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Ông tính đốt rơm, bà giật hộp quẹt.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Đốt tiền hả ông.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Hồi đó gặt xong là đốt. Khói mù trời, bà ho, đồ phơi hôi rình.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Giờ bà đem rơm ngâm nước vôi, rồi chất đống ủ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Trong ruột nó nóng sáu bảy chục độ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Ông thấy bốc hơi, tưởng cháy nhà, xách nước ra tạt.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Rơm chín, bà đem rắc giống nấm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Nửa tháng sau nấm chui lên, tròn vo như trứng cút.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Mà nó không chờ ai, hái trễ nó nở xoè, là mất giá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Nên hai giờ sáng bà đội đèn đi hái.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Hái hết nấm, còn đống rơm, trộn phân bò, thả trùng vô.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nó ăn ngày đêm, trùng lớn bà xúc đem cho gà ăn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Gà ăn trùng, gà mập ú.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Bán nấm, bán gà, bà sắp được năm chỉ vàng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Ông nhìn đống rơm, hết dám xem thường.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Còn phân trùng, bà đem rải xuống ruộng, lúa trổ bông, trĩu hột.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T16.wav"
+  },
+  {
+   "id": "T17",
+   "text": "Rơm nuôi nấm, nuôi trùng, trùng nuôi gà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T17.wav"
+  },
+  {
+   "id": "T18",
+   "text": "Mùa sau, gặt xong lại còn đống rơm,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap17/voice_goc/T18.wav"
+  }
+ ]
+}
