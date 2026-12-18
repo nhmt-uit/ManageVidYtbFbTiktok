@@ -1,0 +1,110 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Ông bà mình đào ao không phải để nuôi cá, mà vì cần đất đắp nền nhà cho cao.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Đắp xong cái nhà, còn lại cái hố, mưa xuống hố đầy nước.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Thôi thì thả vài con cá mè, nhưng nuôi cá mè thì tốn tiền cám.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Nhìn sang chuồng lợn phân đầy ra đó. Ông đem đi ủ rồi bón xuống ao.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Cá mè không ăn phân đâu, phân nuôi tảo, tảo nuôi sinh vật li ti, cá mè há miệng đớp hết.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Thấy ổn, ông đổ thêm cả xe phân. Sáng hôm sau cá ngoi đầu lên lớp không khí.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Vì ban ngày tảo nhả oxy, nhưng ban đêm nó cũng phải thở.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Thêm phân thối rửa nên gần sáng là ao cạn hơi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ông ngừng bỏ phân vào ao, bơm nước mới vào. Từ nay mỗi lần chỉ bỏ một ít.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Vậy nên phân thừa, chất đống hôi cả xóm, ông cho nó xuống hầm kín.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Vi khuẩn ăn phân nhả ra khí đốt, dẫn thẳng lên bếp nấu cơm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Nước phân từ hầm chảy ra, xả ra mương sẽ làm bẩn mương, nên ông pha loãng đem tưới ngô.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Ông dặn đừng tưới rau ăn sống nhé.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Vườn tốt thì cỏ cũng tốt. Ông cắt cỏ ném xuống ao làm thức ăn cho cá trắm, phân cá trắm lại nuôi tảo cho cá mè.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Mỗi năm tát ao một lần, dưới đáy là lớp bùn béo ngậy, ông vét lên đắp vào gốc cây chuối.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Chuối phát triển, thân chuối, dây khoai, rau già lại đem cho lợn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T16.wav"
+  },
+  {
+   "id": "T17",
+   "text": "Vườn nuôi chuồng, chuồng nuôi ao, ao lại nuôi vườn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T17.wav"
+  },
+  {
+   "id": "T18",
+   "text": "Nhưng nó không tự chạy đâu, ông vẫn phải canh ao mỗi sáng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T18.wav"
+  },
+  {
+   "id": "T19",
+   "text": "Và lợn mà dính dịch thì cả vòng khựng lại.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T19.wav"
+  },
+  {
+   "id": "T20",
+   "text": "Cả cơ ngơi này, bắt đầu từ một cái hố mà hồi đó,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap14/voice_goc/T20.wav"
+  }
+ ]
+}
