@@ -1,0 +1,90 @@
+{
+ "voice": "Thiện Minh",
+ "takes": 5,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Bà Hai đem cá đi muối, ông Tư bịt mũi chạy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Ghe vô bến, cá cơm đầy khoang, ăn một bữa sao cho hết.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Để tới chiều là ươn, mà bỏ đi thì tiếc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Bà trộn cá với muối, thường là ba phần cá một phần muối.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Cho vô lu, gài vỉ tre, dằn đá lên trên.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Muối giữ cho cá không thúi, còn trong ruột cá có sẵn chất làm thịt rã ra.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Ngày nắng phơi lu, tối đậy nắp, mưa là phải vác lu chạy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Qua một tháng, ông tò mò giở ra xem thử, mùi xộc lên tận óc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Bà biểu đậy lại, mắm này phải đợi gần một năm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Tới khi nước trong, màu cánh gián, thơm chứ hỏng còn tanh nữa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Mở lù dưới đáy, từng giọt nước đầu chảy ra, gọi là nước mắm nhĩ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Hết nước đầu, bà châm thêm nước muối, rút ra nước hai, để kho cá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Còn xác mắm, bà đem ủ cho bớt mặn rồi mới bón gốc dừa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Ông giờ ăn cơm, thiếu chén mắm là nhìn quanh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Cả năm chờ đợi, được mấy lu, biếu xóm giềng mỗi nhà một chai.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Rồi tới mùa cá, ghe lại vô bến, ông Tư dẫn bà Hai đi chợ mua cá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap18/voice_goc/T16.wav"
+  }
+ ]
+}
