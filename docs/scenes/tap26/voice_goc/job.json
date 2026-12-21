@@ -1,0 +1,90 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Cái chum phơi giữa sân trưa nắng, vậy mà nước trong chum cứ mát rượi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí sờ vào chum: Nắng nóng vậy, sao nước không nóng theo?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Ông Tư bảo: Con thử múc nước vô cái xô thiếc, để cạnh chum xem.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Cu Tí làm theo, một lúc sau sờ vào xô, nước nóng lên chẳng còn mát.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Nhưng chum đất rỉ nước ướt cả ngoài, cạn hết nước, để con bọc lại.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Cu Tí bọc kín chum bằng bao nhựa, cười: Xong, vừa khô vừa sạch.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Chiều ra uống thử, cu Tí nhăn mặt: Sao nước không còn mát nữa?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Bà Hai cười: Cái ướt bên ngoài chum chính là chỗ làm mát nước.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Bà nói: Đất nung có lỗ nhỏ li ti, nước rỉ ra ngoài, gặp nắng gió thì bay hơi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Nước bay hơi là mang bớt nóng đi, nên nước bên trong mát hơn bên ngoài.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Ông nói thêm: Con bọc bao nhựa là bịt hết lối cho nước thoát ra.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Ông bảo: Để chum chỗ thoáng gió, nước bay hơi nhanh hơn, mát nhanh hơn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Cu Tí gỡ bao, để chum chỗ gió lùa, một lúc sau nước mát lại.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Cu Tí hỏi: Sao nhà mình không mua tủ lạnh cho khỏe? Bà bảo: Nhà chưa cần đến, nước mát như này uống thích hơn nước đá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Ông chêm vô: Nhưng mà uống bia thì cần đá đó bà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Bà Hai liếc một cái, ông Tư im re. Cu Tí múc một ly nước trong chum, uống một hơi. Coi bộ,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap26/voice_goc/T16.wav"
+  }
+ ]
+}
