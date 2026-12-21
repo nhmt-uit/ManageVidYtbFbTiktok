@@ -97,3 +97,7 @@ Sau Tết: nhà ba gian (15), dự báo thời tiết con vật (31), nước m�
 - Chốt cast + nhìn thử 1 cảnh mẫu (cách C) để duyệt nét vẽ.
 - Chốt giọng (VieNeu ~/tools/tts, một giọng ông) + tiếng đệm [[tts-pauses-and-voice-consistency]]: có quãng nghỉ giữa ý, không để đọc một mạch như 2 video mẫu.
 - Viết kịch bản tập 1; kiểm chứng sự thật từng ý trước khi dựng.
+
+## 6. Danh sách mới Tu chọn (2026-12-21), viết theo khuôn "vô lý, thử thách, cái giá, chỗ để cãi"
+Thứ tự đề xuất: 25 đòn gánh → 26 làm mát không cần tủ lạnh → 27 làm kem bằng muối → 28 ngày xưa tạo đá bằng cách nào → 29 đo bằng thân người → 30 tính chiều cao cây nhờ cái bóng → 31 nhìn bóng biết mấy giờ → 32 ngưỡng cửa → 33 tre trồng mấy năm mới lớn → 34 ruộng bậc thang → 35 nhà nổi theo lũ.
+Nhóm "bóng" (30, 31) và "bay hơi/muối" (26, 27, 28) nên xen kẽ, đừng làm liền nhau.

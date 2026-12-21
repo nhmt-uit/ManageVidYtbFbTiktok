@@ -1,0 +1,90 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Bà Hai gánh hai thùng nước đầy, bước đi nhẹ như không.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí cười: Dễ ẹc, để con gánh cho bà nghỉ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Cu Tí nhấc đòn gánh lên vai, hai thùng vừa rời đất là chao đảo.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Mới bước hai bước, nước bắn ướt chân, vai đau như bị đè đá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Cu Tí thở dốc: Sao bà đi nhẹ vậy, còn con thì nặng muốn gãy vai?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Bà Hai cười: Không phải bà khỏe, là cái đòn gánh làm giúp bà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Bà chỉ: Đòn gánh cong, lại còn dẻo, mỗi bước nó nhún lên nhún xuống.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Cái nhún đó đỡ cho vai một cú dằn, như cái lò xo nhỏ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Bà nói: Bước chân phải ngắn, đều, nhún cùng nhịp với đòn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Con bước dài, đòn nhún một đằng, người đi một nẻo, nên thùng lắc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Giữa đòn có chỗ hõm ôm vai, hai thùng nặng bằng nhau thì đòn mới không xoay.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Cu Tí thử lại, bước ngắn, đúng nhịp, vai nhẹ đi thấy rõ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Đi được một đoạn, Tí lỡ bước sai nhịp, nước đổ hết.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Cu Tí hỏi: Sao không dùng xe đẩy cho khỏe thế ạ? Ông Tư bảo: Xe đẩy không qua nổi bờ ruộng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Bà Hai chêm vô: Gánh quen rồi thì nhanh hơn, đường nào cũng đi được.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Cu Tí gánh hai thùng, bước đều, giờ nhẹ như không, hệt như lúc nãy,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap25/voice_goc/T16.wav"
+  }
+ ]
+}
