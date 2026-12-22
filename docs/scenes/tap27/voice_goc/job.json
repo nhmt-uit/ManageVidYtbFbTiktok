@@ -1,0 +1,80 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Hồi đó, làm kem không cần tủ lạnh đâu, người ta cần muối.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí đổ sữa đường vào hộp, thả vô xô đá, ngồi chờ cả buổi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Mở ra, sữa vẫn lỏng, chỉ hơi hơi lạnh. Cu Tí thắc mắc: Sao đá không làm đông kem?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Cu Tí nhớ hồi trước bà bảo, dùng thêm muối nữa là làm được kem.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Vậy nên, Tí đổ thêm muối vào sữa, khuấy lên, nếm thử.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Không được rồi. mặn quá, kem mặn thế này sao ăn?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Bà cười, muối phải rắc lên đá, chứ không phải cho vào kem.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Đá chỉ lạnh ở mức không độ, là mức nước bắt đầu đóng băng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Muốn làm kem thì cần phải lạnh hơn thế. Nên bỏ muối vào đá, đá tan mà vẫn lạnh sâu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Đặt kem vào giữa, nhớ lắc đều lên, rồi đặt vào giữa đá muối.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Bà dặn, Tí cẩn thận kẻo bỏng lạnh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Tí ngồi đợi một lúc, rồi mở ra, sữa đặc lại thành kem mịn, ăn vào tê cả răng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Ông Tư đem mấy lon bia vào, sẵn có đá muối định ướp.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Bà Hai la một cái, ông Tư co giò chạy, Tí ngồi vừa ăn kem vừa cười,",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap27/voice_goc/T14.wav"
+  }
+ ]
+}
