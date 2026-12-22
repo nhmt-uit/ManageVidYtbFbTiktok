@@ -1,0 +1,80 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Ngày xưa chẳng cần dùng thước, xoay tới xoay lui mà vẫn đo ra cái nhà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Ông Tư bảo cu Tí, đo giúp ông tấm ván này, để ông còn cưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Cu Tí xoè bàn tay, đo từng gang: Ba gang rưỡi ạ!",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Ông Tư gật đầu, đo lại bằng gang tay của mình, cưa tấm ván khác ba gang rưỡi, đem ghép vào tủ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Ghép vào thì tấm ván dài hơn cái lỗ chừa sẵn, thừa cả một đoạn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Cu Tí hỏi: Con đo ba gang rưỡi, ông cũng ba gang rưỡi, sao lại lệch?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Bà Hai cười: Gang tay mỗi người một khác, tay ông to hơn tay con.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Bà nói: Người xưa đo bằng thân mình vì lúc nào cũng có sẵn, ra ruộng ra rừng không cần mang thước.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Nhưng cùng một việc thì phải cùng một người đo, chứ không mỗi người ra mỗi kiểu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Ông Tư than: Thế giờ tui phải làm việc một mình hả, không ai giúp tôi sao?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Vì như thế nên về sau mới cần một cây thước chung cho mọi người.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Cu Tí hỏi: Hay lấy gang tay con làm chuẩn nhé, nhỏ xinh dễ đo?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Bà Hai nói: Chuẩn gì mà chuẩn, vô trong kho lấy cây thước ra đây.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Bà liếc ông Tư một cái: Già mà lười, cu Tí cười hì hì.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap29/voice_goc/T14.wav"
+  }
+ ]
+}
