@@ -1,0 +1,65 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Cu Tí tìm muối pha nước chanh, tìm mãi chẳng thấy",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Bà Hai bảo, trong lu gạo á con.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Tí thắc mắc: Sao muối lại bỏ trong lu gạo vậy bà? Lỡ đổ thì cơm mặn chát.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Để tránh muối vón thành cục như đá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Gạo hút ẩm tốt, nên trong lu gạo ít bị ẩm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Muối mà gặp ẩm thường hay bị đóng cục lại, cứng như đá.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Muốn dùng cũng không dùng được, bởi vậy, phải bỏ vô lu",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Tí há mồm ngạc nhiên, ra là vậy. Sao không dùng gói hút ẩm vậy bà?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Bà cười: Ngày xưa thì làm gì có gói hút ẩm đâu con, ông bà ta dạy thế.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Đơn giản mà lại hay.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Cu Tí cười, chạy ra vườn hái chanh.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap32/voice_goc/T11.wav"
+  }
+ ]
+}
