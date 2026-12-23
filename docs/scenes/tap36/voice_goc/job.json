@@ -1,0 +1,85 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Hai cái chum đặt cạnh nhau, cùng hứng nước mưa, mà nhà này không có muỗi, nhà bên thì muỗi bay đầy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Muỗi nhà bác Ba không ở yên đâu, nó bay sang cắn cả nhà mình.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Cu Tí chạy sang soi chum nhà bác. Bác than: Tôi đậy nắp rồi mà, sao muỗi vẫn đầy?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Tí nhìn kỹ, cái nắp đậy vênh, hở một khe to bằng ngón tay.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Bà Hai nói: Muỗi nhỏ xíu, khe nào cũng chui lọt. Nắp không khít thì cũng như không đậy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Bác Ba chỉnh lại nắp, rồi đổ hết nước cũ, múc nước mới vào. Tưởng thế là sạch.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Ông Tư lấy tay quệt vào thành chum: Trứng muỗi bám ở thành chum, dính chặt, mắt thường khó thấy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Trứng để khô cả mấy tháng vẫn sống, gặp nước là một hai ngày nở thành bọ gậy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ông bảo: Muốn hết muỗi, phải cọ thành chum bằng bàn chải, rồi mới đổ nước vào.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Chum nhà mình ông bà vẫn làm vậy, mỗi tuần cọ một lần, nắp khít, nên chẳng có bọ gậy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Cái nào không đậy được thì phủ lưới, lỗ lưới phải nhỏ hơn con muỗi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Bà Hai nói thêm: Ai ngại cọ thì thả mấy con cá vào chum, cá ăn bọ gậy thay mình. Cách này dành cho người lười.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Bác Ba làm theo cả hai, cọ chum, đậy nắp khít, thả thêm cá. Mấy hôm sau mặt nước trong veo, nhà bác hết muỗi, nhà mình cũng thôi bị cắn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Tí hỏi: Vậy cọ chum với thả cá, nhà nào cũng làm được, sao còn muỗi? Ông bảo tại người ta lười cả hai.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Bà cười: Chum nhà bạn, cọ hay thả cá?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap36/voice_goc/T15.wav"
+  }
+ ]
+}
