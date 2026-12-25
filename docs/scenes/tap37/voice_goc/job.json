@@ -1,0 +1,80 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Ông bà muối dưa xong, lại đặt cục đá đè lên miệng vại, mà chẳng phải để cho nặng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí đoán: Để dưa mau chua ạ? Bà lắc đầu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Tí đoán tiếp: Để chuột không vào ạ? Ông cũng lắc đầu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Tí làm thử hai vại dưa, một vại có đè đá, một vại để mặc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Ba hôm sau, vại để mặc thì dưa nổi lềnh bềnh, mặt nước phủ một lớp váng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Vại có đè thì dưa chìm hết trong nước muối, chua thơm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Ông Tư nói: Cái làm dưa chua là vi khuẩn chua, nó không cần không khí.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Bà Hai nói: Còn nấm mốc thì cần, dưa nhô lên khỏi nước là chỗ mốc bám vào.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Ông bảo: Đè đá là để dưa chìm hẳn dưới nước muối, cách xa không khí.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Bà dặn: Vại phải rửa sạch, tráng nước sôi, lau khô, nước muối phải đủ mặn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Ông dặn: Mỗi lần gắp dưa, nhớ nhấn dưa chìm xuống lại.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Tí chỉ lớp váng trắng mỏng trên mặt vại bên kia: Váng này vớt đi rồi ăn được không ạ?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Ông Tư nói: Váng trắng mỏng thì vớt bỏ đi, dưa bên dưới nhìn và ngửi vẫn bình thường thì ăn được.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Bà Hai nói: Còn mốc xù như bông, màu xanh hoặc đen, mùi hôi, thì bỏ cả vại, đừng tiếc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap37/voice_goc/T14.wav"
+  }
+ ]
+}
