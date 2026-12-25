@@ -51,7 +51,7 @@ for i, _ in LINES:
     t += GAPS.get(i, 0.55) if i != "T1" else 0
     S[i], E[i] = round(t, 3), round(t + D[i], 3)
     t = E[i]
-END = round(t + 0.7, 2)
+END = round(t + 0.05, 2)  # dừng ngay khi hết câu cuối
 DUR = END
 s = lambda i, d=0.0: round(S[i] + d, 3)  # noqa: E731
 e = lambda i, d=0.0: round(E[i] + d, 3)  # noqa: E731
