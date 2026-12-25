@@ -1,0 +1,90 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Làm đậu phụ bán, tính sổ ra lời chẳng bao nhiêu, vậy mà nhà ông Tư bà Hai vẫn không bỏ nghề.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí hỏi: Lời ít vậy sao ông bà cứ làm hoài?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà Hai kể: Xay đậu, lọc lấy nước, đun sôi, rót ít nước chua cho đông lại, rồi ép thành bìa đậu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Ông Tư nói: Gánh ra chợ bán, trừ tiền đậu, trừ tiền củi, lời chẳng còn mấy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Nhưng trong bếp còn nguyên một đống bã đậu. Để qua trưa là chua, hôi cả nhà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Bà tiếc của, đem bã đổ thẳng cho heo. Nhiều nhà kể, bã còn sống thì heo khó tiêu, đau bụng cả chuồng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Ông Tư dặn: Bã phải nấu chín, trộn thêm cám, thêm rau rồi mới cho heo ăn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Bã đậu nhiều đạm, heo ăn đủ thì mau lớn. Bán một lứa, ông bà mới thấy có lời.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Có lời thì ham, ông bà nuôi thêm mấy chuồng. Heo đông, phân nhiều, đổ ra mương thì hôi cả xóm, nước đen ngòm.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Hàng xóm nhăn mặt. Ông bà phải xây một cái hầm kín, dồn hết phân heo xuống đó.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Trong hầm không có không khí, vi khuẩn ăn phân rồi nhả ra khí. Phân bớt hôi, mương cũng bớt đen.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Ông dẫn ống khí vào bếp, đốt lên cháy lửa xanh. Tiền củi đỡ hẳn.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Sáng mai bà lại nấu nồi đậu mới, bằng chính lửa đó. Đậu ra bã, bã nuôi heo, heo ra phân, phân ra khí, khí lại nấu đậu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Bà Hai dặn: Hầm phải kín, để xa lửa, vì khí này cháy được.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Ông Tư nói: Chỉ sợ heo gặp dịch bệnh, chuồng trống trơn, cả vòng đứng lại. Lúc đó lại không còn lời nhiều.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T15.wav"
+  },
+  {
+   "id": "T16",
+   "text": "Tí cười: Vậy chủ tiệm đậu phụ là con heo chứ gì! Bạn thấy sao: lời ít mà giữ cả vòng, hay chỉ bán đậu cho nhẹ nhàng?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap38/voice_goc/T16.wav"
+  }
+ ]
+}
