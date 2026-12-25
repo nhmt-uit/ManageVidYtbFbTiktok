@@ -1,0 +1,85 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Nước ngập trắng đồng, ruộng chìm hết, vậy mà ông Tư ra bờ đứng cười.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí hỏi: Ruộng mất rồi sao ông còn vui?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Ông Tư nói: Nước này không ào tới. Nó lên từ từ, mỗi ngày một chút, nên gọi là nước nổi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Tí lo: Lúa ngập hết thì sao? Ông nói: Ông trồng lúa mùa nổi. Nước lên tới đâu, thân lúa vươn dài theo tới đó.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Bà Hai nói: Nước còn chở cá linh từ thượng nguồn về đầy đồng. Đầu mùa cá bé xíu như đầu đũa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Bà chèo xuồng đi hái bông điên điển, nhổ bông súng. Về nấu nồi canh chua cá linh, khỏi ra chợ.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Ông Tư nói: Nước lũ còn rửa đồng, cuốn mầm bệnh, cỏ dại đi, lại bồi phù sa. Nhiều người kể năm lũ lớn đỡ được cỡ một phần ba tiền phân.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Tí bày: Vậy mình giăng lưới mắt nhỏ, vét hết cá linh con cho nhiều! Bà Hai lắc đầu: Cá bé bắt hết thì cá đâu kịp lớn, năm sau đồng vắng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Còn một khách nữa cũng lên theo nước: con rắn. Nước cao thì rắn rời hang đi tìm chỗ khô, mà chỗ khô nhất là nhà ông bà.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Rắn hay núp góc tối, chăn màn, gầm giường. Ông bà phải soi đèn kiểm tra kỹ trước khi ngủ, trẻ con đừng chơi sát mép nước.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Hết tháng mười một, nước rút dần ra sông. Cá linh theo nước ra sông, để lại lớp phù sa mịn trên đồng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Rồi nước lại lên năm sau, lúa lại vươn, cá lại về, vòng này lại bắt đầu.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Nhưng mấy năm nay, nước về ít dần. Nghe nói một phần lớn phù sa bị giữ lại sau các đập trên thượng nguồn. Bà Hai ngồi ngóng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Nhiều nơi đắp đê bao kín để giữ lúa vụ ba. Lúa được giữ, nhưng cá và phù sa cũng không vào đồng.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Ông Tư hỏi: Nước nổi là món quà của đồng ruộng, hay là thứ cần ngăn lại? Bạn thấy sao?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap40/voice_goc/T15.wav"
+  }
+ ]
+}
