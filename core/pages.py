@@ -7,6 +7,7 @@ Token không bao giờ được trả về giao diện, xem public().
 from __future__ import annotations
 
 import json
+import re
 import os
 import random
 import threading
@@ -192,7 +193,8 @@ def set_settings(page_id: str, settings: dict) -> dict:
     return _mutate(page_id, lambda p: p.__setitem__("settings", settings))
 
 
-PLATFORMS = ("youtube", "tiktok")   # đăng thêm ngoài Facebook (đăng tay, app theo dõi trạng thái: xem xpost.py)
+# Đăng tay, app chỉ theo dõi trạng thái (xem xpost.py). "facebook" = Page này đăng Facebook bằng tay, không hẹn giờ qua app.
+PLATFORMS = ("facebook", "instagram", "youtube", "tiktok")
 
 
 def platforms_of(p: dict) -> list[str]:
@@ -209,6 +211,33 @@ def set_platforms(page_id: str, d: dict) -> dict:
             if k in d:
                 cur[k] = bool(d[k])
         p["platforms"] = {k: True for k, v in cur.items() if v}
+    return _mutate(page_id, fn)
+
+
+USERNAME_MAX = 40
+
+
+def clean_username(raw) -> str:
+    """Username kênh dùng làm hashtag: bỏ @ / # ở đầu và mọi ký tự hashtag không nhận (khoảng trắng, dấu chấm, gạch ngang...)."""
+    s = re.sub(r"[^\w]", "", str(raw or "").strip().lstrip("@#"), flags=re.UNICODE)
+    if len(s) > USERNAME_MAX:
+        raise ValueError(f"Username kênh tối đa {USERNAME_MAX} ký tự.")
+    return s
+
+
+def channel_tag(p) -> str:
+    """Hashtag tên kênh của Page ("#TuYeuDongVat"), "" nếu chưa đặt."""
+    u = clean_username((p or {}).get("username")) if p else ""
+    return "#" + u if u else ""
+
+
+def set_username(page_id: str, raw) -> dict:
+    u = clean_username(raw)
+    def fn(p):
+        if u:
+            p["username"] = u
+        else:
+            p.pop("username", None)
     return _mutate(page_id, fn)
 
 
@@ -278,6 +307,7 @@ def public(p: dict) -> dict:
         "auto_comment": bool(p.get("auto_comment")),
         "comment_count": len(p.get("comments", [])),
         "platforms": platforms_of(p),
+        "username": clean_username(p.get("username")) if p.get("username") else "",
     }
 
 

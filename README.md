@@ -103,8 +103,9 @@ YouTube và TikTok khoá video đăng qua API ở chế độ riêng tư cho t�
 - Bật ở Cài đặt > Cài đặt Page > Đăng đa nền tảng: "Đăng thêm YouTube Shorts", "Đăng thêm TikTok" (từng Page).
 - Mục Video: mỗi video đã hẹn của Page đó có 3 ô Facebook / YouTube / TikTok. Ô Facebook tự cập nhật; bấm ô YouTube hoặc TikTok để đổi Chưa đăng → Đã hẹn → Đã đăng (khi đánh dấu Đã đăng có thể dán link bài). Trạng thái lưu ở `xpost.json` trong thư mục video.
 - Nút Copy tiêu đề (dòng đầu của nội dung đăng, bỏ hashtag; báo nếu dài quá 100 ký tự của YouTube), Copy hashtag, Copy cả bài, Mở thư mục (Finder), Mở video.
-- Bộ lọc "Thiếu YT/TT": video đã hẹn trên Facebook mà chưa đăng đủ.
-- Video chưa đánh dấu đã đăng đủ thì không xoá được (cả tự xoá sau khi đăng). App nhắc (thông báo, tối đa 1 lần/ngày mỗi Page) khi video đã lên Facebook quá 2 ngày mà còn thiếu.
+- Bộ lọc "Đăng chưa đủ": video đã lên ít nhất một nơi mà còn nơi khác chưa hẹn hoặc chưa đăng.
+- Page đăng tay cả Facebook: bật "Đăng Facebook bằng tay" (và Instagram) ở Cài đặt Page. Video đã đánh dấu Facebook thì không hẹn giờ qua app nữa; nút "Đã đăng đủ" đánh dấu mọi nơi một lần.
+- "Đã hẹn" trên YouTube/TikTok cũng tính là xong (file đã tải lên). Video chưa đánh dấu đã hẹn hoặc đã đăng đủ thì không xoá được (cả tự xoá sau khi đăng). App nhắc (thông báo, tối đa 1 lần/ngày mỗi Page) khi video đã lên Facebook quá 2 ngày mà còn thiếu.
 
 ## Lên lịch thông minh
 

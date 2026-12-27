@@ -262,23 +262,51 @@ def limit_hashtags(text: str, limit: int | None = None) -> str:
     return re.sub(r"\n{3,}", "\n\n", out).strip()
 
 
-def build_caption(folder: Path) -> str:
+def page_of_video(folder: Path, page_id: str | None = None):
+    """Page sẽ đăng video: Page truyền vào, không thì Page đã hẹn (scheduled.json), không thì Page sở hữu thư mục kênh."""
+    if page_id:
+        return pages.get(page_id)
+    try:
+        sched = json.loads((folder / "scheduled.json").read_text(encoding="utf-8"))
+        p = pages.resolve(sched) if isinstance(sched, dict) else None
+        if p:
+            return p
+    except (OSError, ValueError):
+        pass
+    owner = owner_of_dir(folder)
+    return pages.get(owner) if owner else None
+
+
+def add_channel_tag(caption: str, tag: str) -> str:
+    """Thêm hashtag tên kênh (nếu chưa có, không phân biệt hoa thường): nối vào dòng hashtag cuối, không có thì thêm dòng mới."""
+    if not tag or tag.lower() in (t.lower() for t in HASHTAG_RE.findall(caption)):
+        return caption
+    lines = caption.rstrip().split("\n")
+    if lines and lines[-1].strip() and not TAG_RUN_RE.sub("", lines[-1]).strip():   # dòng cuối toàn hashtag
+        lines[-1] = lines[-1].rstrip() + " " + tag
+        return "\n".join(lines)
+    return (caption.rstrip() + "\n\n" + tag).strip()
+
+
+def build_caption(folder: Path, page_id: str | None = None) -> str:
     """Nội dung sẽ đăng lên Facebook.
 
     - Nếu có caption.txt (bạn đã sửa tay) thì dùng đúng nội dung đó, không cắt hashtag.
     - Ngược lại dùng mô tả của video (thường đã chứa tiêu đề và hashtag), không có mô tả thì dùng tiêu đề,
       giữ tối đa 5 hashtag đầu tiên (bỏ thẻ trùng).
     - Không ghép thêm hashtag, trừ khi nội dung hoàn toàn không có hashtag nào.
+    - Page có đặt Username kênh thì luôn thêm #username (không tính vào giới hạn 5 hashtag).
     """
+    tag = pages.channel_tag(page_of_video(folder, page_id))
     custom = _read(folder / "caption.txt")
     if custom:
-        return custom[:MAX_CAPTION]
+        return add_channel_tag(custom[:MAX_CAPTION - len(tag) - 2], tag)
     caption = limit_hashtags(_read(folder / "description.txt") or _read(folder / "title.txt"))
     if not HASHTAG_RE.search(caption):
         tags = [t for t in _read(folder / "hashtags.txt").splitlines() if t.strip() and len(t) <= 25][:max_hashtags() or DEFAULT_MAX_HASHTAGS]
         if tags:
             caption = (caption + "\n\n" + " ".join(tags)).strip()
-    return caption[:MAX_CAPTION]
+    return add_channel_tag(caption[:MAX_CAPTION - len(tag) - 2], tag)
 
 
 def _video_info(root: Path, vdir: Path, channel_dir: Path | None) -> dict:

@@ -978,6 +978,8 @@ def api_page_update(page_id):
             p = pages.set_settings(page_id, new_settings)
         if "platforms" in d:
             p = pages.set_platforms(page_id, d["platforms"])
+        if "username" in d:
+            p = pages.set_username(page_id, d["username"])
     except KeyError:
         return err("Không tìm thấy Fanpage.", 404)
     except ValueError as e:

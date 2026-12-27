@@ -289,7 +289,7 @@ def _opts(extra: dict | None = None, platform: str = "youtube") -> dict:
         if src.startswith(("/", "~")):
             opts["cookiefile"] = str(Path(src).expanduser())
         elif src:
-            opts["cookiesfrombrowser"] = (src,)
+            opts["cookiesfrombrowser"] = _browser_spec(src)
         opts["noplaylist"] = True   # video nhiều phần: chỉ tải phần trong link (không có ?p= thì phần 1)
         opts["http_chunk_size"] = 10 * 1024 * 1024   # CDN Bilibili trả lỗi 567 cho request không có Range: tải theo khúc để luôn gửi Range
     elif platform != "tiktok":   # cookie trình duyệt hay làm TikTok lỗi, và TikTok công khai không cần
@@ -462,6 +462,29 @@ def _image_ids(page_id: str) -> set:
     return ids
 
 
+def _browser_spec(src: str) -> tuple:
+    """"chrome" hoặc "chrome:Profile 1" (đăng nhập ở profile khác của trình duyệt) -> tham số cookiesfrombrowser của yt-dlp."""
+    name, _, profile = src.partition(":")
+    return (name.strip(), profile.strip()) if profile.strip() else (name.strip(),)
+
+
+def bili_login_note() -> str:
+    """Cookie Bilibili đã đặt nhưng không có phiên đăng nhập (SESSDATA) thì trả lời nhắc; ổn hoặc chưa đặt thì "".
+    Chưa đăng nhập thì Bilibili gần như luôn chặn đọc danh sách kênh (412)."""
+    src = (config.get("BILIBILI_COOKIES_BROWSER") or "").strip()
+    if not src:
+        return ""
+    try:
+        with YoutubeDL(_opts({"skip_download": True}, "bilibili")) as ydl:
+            names = {c.name for c in ydl.cookiejar if "bilibili" in (c.domain or "")}
+    except Exception as exc:  # noqa: BLE001
+        return f"không đọc được cookie từ \"{src}\" ({str(exc)[:120]})."
+    if "SESSDATA" in names:
+        return ""
+    return (f"cookie \"{src}\" không có phiên đăng nhập Bilibili. Mở bilibili.com trong trình duyệt đó và đăng nhập; "
+            "nếu đã đăng nhập ở profile khác của Chrome thì ghi dạng chrome:Profile 1 ở Cài đặt > Chung.")
+
+
 def bili_blocked(msg: str) -> bool:
     """Bilibili chặn tạm vì nghi bot: HTTP 412 hoặc mã -352 (thường hết khi có cookie đăng nhập, hoặc đợi vài phút)."""
     return bool(re.search(r"\((?:412|352)\)", msg or ""))
@@ -493,6 +516,9 @@ def _explain(platform: str, msg: str) -> str:
         return ("Rednote không trả nội dung bài (thường do mở quá nhiều bài liên tiếp, nhất là khi chưa đặt cookie đăng nhập; "
                 "cũng có thể bài cần đăng nhập hoặc đã bị xoá). Đợi một lúc rồi tải lại, nên đặt cookie Rednote ở Cài đặt > Chung. Chi tiết: " + msg[:160])
     if platform == "bilibili" and bili_blocked(msg):
+        note = bili_login_note()
+        if note:
+            return "Bilibili chặn đọc (lỗi 412/352) vì chưa đăng nhập: " + note + " Chi tiết: " + msg[:160]
         return "Bilibili tạm chặn (chống bot, lỗi 412/352), hay gặp khi đọc danh sách kênh mà chưa đăng nhập. Đặt cookie đăng nhập Bilibili ở Cài đặt > Chung, đợi vài phút rồi tải lại. Chi tiết: " + msg[:160]
     if platform == "bilibili" and ("geo" in low or "may be deleted" in low):
         return "Bilibili không cho tải video này (bị giới hạn theo vùng, cần quyền thành viên, hoặc đã bị xoá). Mở thử trong trình duyệt đã đăng nhập. Chi tiết: " + msg[:160]
@@ -544,6 +570,10 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
         job.log("Lưu ý: chưa đặt cookie đăng nhập cho Rednote (Cài đặt > Chung). Bài nào Rednote đòi đăng nhập sẽ bị lỗi.")
     if any(platform_of(u) == "bilibili" for u in urls) and not (config.get("BILIBILI_COOKIES_BROWSER") or "").strip():
         job.log("Lưu ý: chưa đặt cookie đăng nhập Bilibili (Cài đặt > Chung), video nào Bilibili chỉ cho thành viên xem bản nét thì sẽ bị tải bản thấp hơn hoặc lỗi.")
+    if any(platform_of(u) == "bilibili" for u in urls):
+        note = bili_login_note()
+        if note:
+            job.log("Lưu ý: " + note)
 
     # video đã có ở một thư mục của chính Page này (theo ID video) thì không tải lại.
     # Tải không gắn Page (page_id trống): chỉ đối chiếu với các thư mục cũng chưa thuộc Page nào

@@ -250,6 +250,9 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
         if (d / "scheduled.json").exists():
             job.log(f"Bỏ qua (đã hẹn giờ): {d.name}")
             continue
+        if xpost.read(d)["facebook"]["status"] in xpost.DONE:
+            job.log(f"Bỏ qua (đã đánh dấu đăng tay lên Facebook): {d.name}")
+            continue
         vid = library.yt_id(d)
         if vid and vid in taken:
             job.log(f"Bỏ qua (video này đã được hẹn ở thư mục khác hoặc bị chọn trùng): {d.name}")
@@ -389,11 +392,11 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
         try:
             if kind == "video":
                 video_id = schedule_page_video(
-                    page_id, token, video_file(folder), xpost.texts(folder)["title"], library.build_caption(folder), int(when.timestamp()), job.log
+                    page_id, token, video_file(folder), xpost.texts(folder)["title"], library.build_caption(folder, page_id), int(when.timestamp()), job.log
                 )
             else:
                 video_id = schedule_reel(
-                    page_id, token, video_file(folder), library.build_caption(folder), int(when.timestamp())
+                    page_id, token, video_file(folder), library.build_caption(folder, page_id), int(when.timestamp())
                 )
         except fbgate.RateLimited as exc:
             raise RuntimeError(

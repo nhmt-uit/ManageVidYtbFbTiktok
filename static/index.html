@@ -160,16 +160,16 @@
           <button type="button" data-st="pending" title="Đã hẹn giờ, đang chờ đến giờ đăng">Chờ đăng <b></b></button>
           <button type="button" data-st="published">Đã đăng <b></b></button>
           <button type="button" data-st="problem" title="Facebook báo lỗi, hoặc đã quá giờ hẹn mà chưa đăng">Lỗi / quá giờ <b></b></button>
-          <button type="button" data-st="xmissing" hidden title="Page bật đăng thêm YouTube Shorts / TikTok: video đã hẹn trên Facebook nhưng chưa đánh dấu đã đăng đủ các nền tảng kia">Thiếu YT/TT <b></b></button>
+          <button type="button" data-st="xmissing" hidden title="Video đã lên ít nhất một nơi nhưng chưa đánh dấu đủ các nền tảng Page đã bật">Đăng chưa đủ <b></b></button>
         </div>
         <select id="lib-scope" aria-label="Lọc theo Page" hidden></select>
         <select id="lib-channel" aria-label="Lọc theo thư mục"></select>
-        <select id="lib-edit" aria-label="Lọc theo chỉnh sửa video">
-          <option value="all">Chỉnh sửa: tất cả</option>
-          <option value="todo">Chưa chỉnh sửa</option>
-          <option value="draft">Chờ duyệt bản sửa</option>
-          <option value="done">Đã chỉnh sửa</option>
-        </select>
+        <div class="seg" id="lib-edit" role="group" aria-label="Lọc theo chỉnh sửa video">
+          <button type="button" data-ed="all" class="active">Mọi video <b></b></button>
+          <button type="button" data-ed="todo" title="Video gốc vừa tải về, chưa qua chỉnh sửa (vẫn hẹn giờ đăng được)">Chưa chỉnh sửa <b></b></button>
+          <button type="button" data-ed="draft" title="Có bản chỉnh sửa nháp chưa duyệt">Chờ duyệt bản sửa <b></b></button>
+          <button type="button" data-ed="done" title="Đã chỉnh sửa và duyệt, hoặc bản làm ra trong thư mục ra/ (short, video dài)">Đã chỉnh sửa <b></b></button>
+        </div>
         <input type="search" id="lib-q" placeholder="Tìm theo tên video..." aria-label="Tìm video">
         <label class="check lib-group" title="Gom các tập của cùng một phim lại (nhận từ tiêu đề: Tập 5, Ep 5, (5/30)...), xếp theo thứ tự tập"><input id="lib-group" type="checkbox"> <span>Nhóm theo phim</span></label>
       </div>

@@ -503,13 +503,14 @@ function rememberPage(key, id) { try { localStorage.setItem(key, id); } catch (e
 function recalledPage(key) { try { return localStorage.getItem(key) || ""; } catch (e) { return ""; } }
 
 /* ---------- Thư viện ---------- */
-const lib = { videos: [], selected: new Set(), root: "", status: "all", group: recalledPage("lib-group") === "1", reelcheck: { available: true, enabled: true },
+const lib = { videos: [], selected: new Set(), root: "", status: "all", edit: "all", group: recalledPage("lib-group") === "1", reelcheck: { available: true, enabled: true },
   scope: recalledPage("lib-scope") || "__all" };   // scope: ô Page của màn hình Video (__all, __none hoặc ID Page)
 // Video đã kiểm tra mà không đạt yêu cầu Reels: không chọn được, app cũng bỏ qua khi hẹn giờ
 function isBadReel(v) { return !v.scheduled && !!v.reel_check && v.reel_check.state === "error"; }
 // Loại thao tác hàng loạt áp dụng được cho video: new = lên lịch, cancel = huỷ lịch (đã hẹn, chưa đăng), rebook = hẹn lại (lỗi / không thấy), "" = không chọn được
 function selKind(v) {
   if (!v.scheduled && v.is_source) return "";   // video nguồn đã có bản làm ra: không hẹn giờ, không xoá
+  if (fbByHand(v)) return edDeletable(v) ? "done" : "";   // đã đăng tay: không hẹn giờ lại
   if (!v.scheduled) return isBadReel(v) ? "bad" : "new";   // bad: không đạt Reels, chỉ để xoá (không hẹn giờ được)
   if (v.scheduled === "?") return "";
   if (v.publish_status === "published") return edDeletable(v) ? "done" : "";   // done: đã đăng, chọn để xoá
@@ -547,14 +548,19 @@ function selectedBy(kind) {
   return [...lib.selected].filter((r) => byRel.has(r) && selKind(byRel.get(r)) === kind);
 }
 /* ---------- Đăng đa nền tảng: YouTube Shorts / TikTok đăng tay, app ghi trạng thái (xpost.json) ---------- */
-const XP_LABEL = { youtube: "YouTube", tiktok: "TikTok" };
+const XP_LABEL = { facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok" };
 const XP_ST = { todo: "Chưa đăng", scheduled: "Đã hẹn", posted: "Đã đăng" };
 const XP_NEXT = { todo: "scheduled", scheduled: "posted", posted: "todo" };
 function xpostMissing(v) {
-  return (v.xpost_required || []).filter((p) => !v.xpost || !v.xpost[p] || v.xpost[p].status !== "posted");
+  return (v.xpost_required || []).filter((p) => !v.xpost || !v.xpost[p] || !["scheduled", "posted"].includes(v.xpost[p].status));
+}
+// Đã lên ít nhất một nơi (hẹn qua app hoặc đánh dấu tay) mà còn thiếu nơi khác
+function xpostPartial(v) {
+  const miss = xpostMissing(v);
+  return !!miss.length && (!!v.scheduled || miss.length < v.xpost_required.length);
 }
 function safeXpLink(u) {
-  return /^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com)\//i.test(u || "") ? u : "";
+  return /^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|instagram\.com)\//i.test(u || "") ? u : "";
 }
 function fbShort(v) {
   if (v.publish_status === "published") return ["Đã đăng", "posted"];
@@ -564,8 +570,7 @@ function fbShort(v) {
 // Chép nội dung + mở thư mục/video: mọi video đều có (kể cả Page không bật YouTube/TikTok, video chưa hẹn)
 function xpToolsHtml(links = []) {
   return `<div class="xp-tools">
-      <button class="link xp-copy" type="button" data-what="title" title="Chép dòng đầu của nội dung đăng (bỏ hashtag), dùng làm tiêu đề YouTube">Copy tiêu đề</button>
-      <button class="link xp-copy" type="button" data-what="hashtags">Copy hashtag</button>
+      <button class="link xp-copy" type="button" data-what="combo" title="Chép tiêu đề và hashtag (có hashtag tên kênh) trên cùng một dòng">Copy tiêu đề + hashtag</button>
       <button class="link xp-copy" type="button" data-what="caption" title="Chép cả nội dung đăng (như bài Facebook), dùng cho TikTok">Copy cả bài</button>
       <button class="link xp-open" type="button" data-what="folder" title="Mở thư mục chứa video trong Finder">Mở thư mục</button>
       <button class="link xp-open" type="button" data-what="video">Mở video</button>
@@ -574,8 +579,7 @@ function xpToolsHtml(links = []) {
 }
 function xpostHtml(v) {
   const req = v.xpost_required || [];
-  if (!req.length || !v.scheduled) return xpToolsHtml();
-  const [fbText, fbCls] = fbShort(v);
+  if (!req.length) return xpToolsHtml();
   const links = [];
   const cells = req.map((p) => {
     const x = (v.xpost && v.xpost[p]) || { status: "todo", url: "" };
@@ -583,8 +587,10 @@ function xpostHtml(v) {
     if (link) links.push(`<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Xem trên ${XP_LABEL[p]}</a>`);
     return `<button class="xp-st xp-${esc(x.status)}" type="button" data-p="${esc(p)}" title="Bấm để đổi: Chưa đăng → Đã hẹn → Đã đăng${x.at ? " (đổi lúc " + esc(x.at.replace("T", " ").slice(0, 16)) + ")" : ""}"><small>${XP_LABEL[p]}</small>${XP_ST[x.status] || x.status}</button>`;
   }).join("");
-  return `<div class="xp"><span class="xp-st xp-${fbCls} xp-fb"><small>Facebook</small>${fbText}</span>${cells}</div>
-    ${xpToolsHtml(links)}`;
+  const fb = v.scheduled ? `<span class="xp-st xp-${fbShort(v)[1]} xp-fb"><small>Facebook</small>${fbShort(v)[0]}</span>` : "";
+  const all = xpostMissing(v).length ? '<button class="link xp-all" type="button" title="Đánh dấu Đã đăng cho mọi nơi còn thiếu">Đã đăng đủ</button>' : "";
+  return `<div class="xp">${fb}${cells}</div>
+    ${all}${xpToolsHtml(links)}`;
 }
 async function xpostCycle(rel, platform) {
   const v = lib.videos.find((x) => x.rel === rel);
@@ -603,14 +609,26 @@ async function xpostCycle(rel, platform) {
     renderLibrary();
   } catch (e) { toast(e.message); }
 }
+async function xpostAll(rel) {
+  const v = lib.videos.find((x) => x.rel === rel);
+  if (!v) return;
+  const miss = xpostMissing(v);
+  if (!confirm(`Đánh dấu đã đăng ${miss.map((p) => XP_LABEL[p]).join(", ")}?`)) return;
+  try {
+    for (const platform of miss) v.xpost = (await api("/api/xpost", "POST", { rel, platform, status: "posted" })).xpost;
+  } catch (e) { toast(e.message); }
+  renderLibrary();
+}
+// Page đăng Facebook bằng tay: video chưa hẹn nhưng đã đánh dấu đăng Facebook
+function fbByHand(v) { return !v.scheduled && !!v.xpost && ["scheduled", "posted"].includes((v.xpost.facebook || {}).status); }
 async function xpostCopy(rel, what) {
   try {
     const t = await api("/api/xpost/text?rel=" + encodeURIComponent(rel));
     const text = t[what] || "";
-    if (!text) { toast(what === "hashtags" ? "Video này chưa có hashtag." : "Không có nội dung để chép."); return; }
-    const msg = { title: "Đã chép tiêu đề.", hashtags: "Đã chép hashtag.", caption: "Đã chép cả bài." }[what];
-    await veCopy(text, what === "title" && t.title_len > t.title_max
-      ? `${msg} Lưu ý: dài ${t.title_len} ký tự, YouTube chỉ nhận tối đa ${t.title_max}.` : msg);
+    if (!text) { toast("Không có nội dung để chép."); return; }
+    const msg = { combo: "Đã chép tiêu đề + hashtag.", caption: "Đã chép cả bài." }[what] || "Đã chép.";
+    await veCopy(text, what === "combo" && t.combo_len > t.title_max
+      ? `${msg} Lưu ý: dài ${t.combo_len} ký tự, ô tiêu đề YouTube chỉ nhận tối đa ${t.title_max}.` : msg);
   } catch (e) { toast(e.message); }
 }
 async function xpostOpen(rel, what) {
@@ -693,16 +711,17 @@ function scopeVideos() {
 
 // Mỗi video thuộc đúng một nhóm: new (chưa lên lịch), published (đã đăng), problem (lỗi hoặc quá giờ chưa đăng), pending (đã hẹn, đang chờ đăng)
 function videoGroup(v) {
-  if (!v.scheduled) return "new";
+  if (!v.scheduled) return fbByHand(v) ? "published" : "new";
   if (v.publish_status === "published") return "published";
   if (["error", "missing"].includes(v.publish_status) || v.overdue) return "problem";
   return "pending";
 }
 
-function editGroup(v) { return v.has_draft ? "draft" : v.edited ? "done" : "todo"; }
-function channelVideos() {
+// Bản làm ra trong ra/ (short, video dài) cũng tính là đã chỉnh sửa
+function editGroup(v) { return v.has_draft ? "draft" : (v.edited || v.source) ? "done" : "todo"; }
+function channelVideos(anyEdit = false) {
   const ch = $("#lib-channel").value || "__all";
-  const ed = $("#lib-edit").value || "all";
+  const ed = anyEdit ? "all" : lib.edit;
   const q = ($("#lib-q").value || "").trim().toLowerCase();
   return scopeVideos().filter((v) => {
     if (ch === "__root" ? v.channel : (ch !== "__all" && v.channel !== ch)) return false;
@@ -712,7 +731,7 @@ function channelVideos() {
 }
 
 function filteredVideos() {
-  if (lib.status === "xmissing") return channelVideos().filter((v) => v.scheduled && xpostMissing(v).length);
+  if (lib.status === "xmissing") return channelVideos().filter(xpostPartial);
   return channelVideos().filter((v) => lib.status === "all" || videoGroup(v) === lib.status);
 }
 
@@ -723,7 +742,7 @@ function renderStatusBar() {
   channelVideos().forEach((v) => {
     counts.all++; counts[videoGroup(v)]++;
     if ((v.xpost_required || []).length) multi = true;
-    if (v.scheduled && xpostMissing(v).length) counts.xmissing++;
+    if (xpostPartial(v)) counts.xmissing++;
   });
   $$("#lib-status button").forEach((b) => {
     const st = b.dataset.st;
@@ -731,6 +750,14 @@ function renderStatusBar() {
     b.classList.toggle("active", st === lib.status);
     b.classList.toggle("alert", st === "problem" && counts.problem > 0);
     $("b", b).textContent = counts[st];
+  });
+  const ec = { all: 0, todo: 0, draft: 0, done: 0 };
+  channelVideos(true).forEach((v) => { ec.all++; ec[editGroup(v)]++; });
+  $$("#lib-edit button").forEach((b) => {
+    const ed = b.dataset.ed;
+    b.hidden = ed === "draft" && !ec.draft && lib.edit !== "draft";
+    b.classList.toggle("active", ed === lib.edit);
+    $("b", b).textContent = ec[ed];
   });
 }
 
@@ -756,6 +783,7 @@ function safeLink(u) {
 // Múi giờ của Page đã hẹn video (màn hình Video có thể trộn nhiều Page)
 function videoTz(v) { return pageTz(pg.list.find((p) => p.id === v.page_id) || curPage()); }
 function publishBadge(v) {
+  if (fbByHand(v)) return '<span class="badge ok">Đã đăng tay</span>';
   if (!v.scheduled) return '<span class="badge">Chưa lên lịch</span>';
   const when = fmtSched(v.scheduled, videoTz(v));
   switch (v.publish_status) {
@@ -921,6 +949,7 @@ function renderLibrary() {
           ${v.custom_caption ? '<span class="badge">Đã sửa nội dung</span>' : ""}
           ${v.has_draft ? '<span class="badge warn" title="Có bản chỉnh sửa nháp chưa duyệt. Hẹn giờ vẫn dùng video hiện tại. Mở Chỉnh sửa video để xem và duyệt.">Chờ duyệt bản chỉnh</span>' : ""}
           ${v.edited ? '<span class="badge ok" title="Video này đã được chỉnh sửa và duyệt (đã thay video gốc)">Đã chỉnh sửa video</span>' : ""}
+          ${editGroup(v) === "todo" && !v.is_source ? '<span class="badge raw" title="Video gốc vừa tải về, chưa qua chỉnh sửa. Vẫn hẹn giờ đăng được.">Chưa chỉnh sửa</span>' : ""}
           ${commentBadge(v)}
           ${v.has_permission ? "" :'<span class="badge warn" title="Chưa có ghi chú đồng ý của chủ kênh trong thư mục này">Chưa ghi nhận quyền</span>'}
         </div>
@@ -987,6 +1016,7 @@ const ED_COMMENT_FINISHED = ["done", "expired", "none", "error", "skipped"];
 const ED_COMMENT_WINDOW_MS = (3 * 24 + 1) * 3600e3;   // commenter.MAX_AGE_DAYS (+1 giờ): quá hạn này app không tự comment nữa
 function edDeletable(v) {
   if (v.is_source) return false;   // xoá nguồn sẽ kéo theo cả thư mục ra/ (giống removed.blocked_reason)
+  if (fbByHand(v)) return !xpostMissing(v).length;
   if (!v.scheduled) return true;
   if (v.publish_status !== "published") return false;
   if (xpostMissing(v).length) return false;   // Page đa nền tảng: chưa đăng đủ YouTube / TikTok thì chưa xoá (giống removed.blocked_reason)
@@ -1054,7 +1084,12 @@ $("#lib-scope").addEventListener("change", (e) => {
   loadFbStatus();
   renderLibrary();
 });
-$("#lib-edit").addEventListener("change", renderLibrary);
+$("#lib-edit").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ed]");
+  if (!b) return;
+  lib.edit = b.dataset.ed;
+  renderLibrary();
+});
 $("#lib-q").addEventListener("input", renderLibrary);
 
 // Fanpage đang làm việc (chọn ở thanh trên cùng, trước khi vào Thư viện)
@@ -1125,6 +1160,7 @@ $("#lib-grid").addEventListener("click", (e) => {
   if (e.target.classList.contains("sedit")) editSeries(e.target.closest(".card").dataset.rel);
   const xpb = e.target.closest(".xp-st[data-p]");
   if (xpb) xpostCycle(xpb.closest(".card").dataset.rel, xpb.dataset.p);
+  if (e.target.classList.contains("xp-all")) xpostAll(e.target.closest(".card").dataset.rel);
   if (e.target.classList.contains("xp-copy")) xpostCopy(e.target.closest(".card").dataset.rel, e.target.dataset.what);
   if (e.target.classList.contains("xp-open")) xpostOpen(e.target.closest(".card").dataset.rel, e.target.dataset.what);
   const grp = e.target.closest(".grp");
@@ -2903,7 +2939,7 @@ const FIELDS = [
   ["DOWNLOAD_MAX_HEIGHT", "Chất lượng tối đa (px)", "number", "set"],
   ["YTDLP_COOKIES_BROWSER", "Trình duyệt lấy cookie nếu YouTube đòi xác minh (chrome, safari, firefox)", "text", "set"],
   ["REDNOTE_COOKIES_BROWSER", "Rednote: trình duyệt đã đăng nhập Rednote để lấy cookie (chrome, safari, firefox), hoặc đường dẫn file cookies.txt", "text", "set"],
-  ["BILIBILI_COOKIES_BROWSER", "Bilibili: trình duyệt đã đăng nhập Bilibili để tải bản 1080p (chrome, safari, firefox), hoặc đường dẫn file cookies.txt", "text", "set"],
+  ["BILIBILI_COOKIES_BROWSER", "Bilibili: trình duyệt đã đăng nhập Bilibili để tải bản 1080p và đọc danh sách kênh (chrome, safari, firefox; profile khác ghi chrome:Profile 1), hoặc đường dẫn file cookies.txt", "text", "set"],
   ["SCHEDULE_INTERVAL_HOURS", "Khoảng cách mặc định giữa các bài (giờ)", "number", "set"],
   ["FB_API_VERSION", "Phiên bản Facebook Graph API (v21.0 hết hạn 21/01/2027; v25.0 dùng được đến 07/2028)", "text", "set"],
   ["YTDLP_AUTO_UPDATE", "Tự kiểm tra và cập nhật yt-dlp mỗi ngày (YouTube hay đổi, bản cũ dễ gây lỗi tải)", "onoff", "set"],
@@ -3208,11 +3244,22 @@ function renderPageSettings() {
       </div>
       <fieldset class="rules">
         <legend>Đăng đa nền tảng</legend>
-        <p class="hint">Video đã hẹn của Page này có thêm ô trạng thái YouTube / TikTok ở mục Video (bạn tự đăng, app ghi lại để không sót). Video chưa đánh dấu đã đăng đủ thì không xoá được (kể cả tự xoá), và app nhắc khi đã lên Facebook quá 2 ngày mà còn thiếu.</p>
+        <div class="row2">
+          <label class="check"><input class="pg-plat" type="checkbox" value="facebook" ${(p.platforms || []).includes("facebook") ? "checked" : ""}> <span>Đăng Facebook bằng tay</span></label>
+          <label class="check"><input class="pg-plat" type="checkbox" value="instagram" ${(p.platforms || []).includes("instagram") ? "checked" : ""}> <span>Đăng thêm Instagram</span></label>
+        </div>
+        <p class="hint">Video đã hẹn của Page này có thêm ô trạng thái Instagram / YouTube / TikTok ở mục Video (bạn tự đăng, app ghi lại để không sót). Video chưa đánh dấu đã hẹn hoặc đã đăng đủ thì không xoá được (kể cả tự xoá), và app nhắc khi đã lên Facebook quá 2 ngày mà còn thiếu.</p>
         <div class="row2">
           <label class="check"><input class="pg-plat" type="checkbox" value="youtube" ${(p.platforms || []).includes("youtube") ? "checked" : ""}> <span>Đăng thêm YouTube Shorts</span></label>
           <label class="check"><input class="pg-plat" type="checkbox" value="tiktok" ${(p.platforms || []).includes("tiktok") ? "checked" : ""}> <span>Đăng thêm TikTok</span></label>
         </div>
+        <div class="top">
+          <label>Username kênh (thành hashtag, ví dụ TuYeuDongVat → #TuYeuDongVat)
+            <input class="pg-user" type="text" maxlength="41" value="${esc(p.username || "")}" placeholder="Để trống = không thêm">
+          </label>
+          <button class="ghost pg-user-save" type="button">Lưu username</button>
+        </div>
+        <p class="hint">Có username thì app tự thêm hashtag tên kênh vào bài Facebook (ngoài giới hạn số hashtag) và vào nút "Copy tiêu đề + hashtag".</p>
       </fieldset>
       <fieldset class="rules">
         <legend>Quy tắc đăng (dùng cho kiểu hẹn "Tự xếp")</legend>
@@ -3276,6 +3323,13 @@ async function onPageCardClick(e) {
       await api(`/api/pages/${enc}`, "PUT", { name: $(".pname", card).value });
       toast("Đã lưu tên.");
       await reloadCards();
+    } else if (e.target.classList.contains("pg-user-save")) {
+      const r = await api(`/api/pages/${enc}`, "PUT", { username: $(".pg-user", card).value });
+      const p = pg.list.find((x) => x.id === id);
+      if (p) p.username = r.page.username;
+      $(".pg-user", card).value = r.page.username;
+      toast(r.page.username ? `Đã lưu. Bài đăng sẽ có #${r.page.username}.` : "Đã bỏ hashtag tên kênh.");
+      if (typeof loadLibrary === "function" && lib.videos.length) loadLibrary();
     } else if (e.target.classList.contains("pg-rules-save")) {
       const r = await api(`/api/pages/${enc}`, "PUT", {
         schedule: {
@@ -3338,7 +3392,7 @@ async function onPageCardChange(e) {
       const r = await api(`/api/pages/${encodeURIComponent(card.dataset.id)}`, "PUT", { platforms: { [e.target.value]: e.target.checked } });
       const p = pg.list.find((x) => x.id === card.dataset.id);
       if (p) p.platforms = r.page.platforms;
-      toast((e.target.checked ? "Đã bật " : "Đã tắt ") + (e.target.value === "youtube" ? "YouTube Shorts" : "TikTok") + " cho Page này.");
+      toast((e.target.checked ? "Đã bật " : "Đã tắt ") + XP_LABEL[e.target.value] + " cho Page này.");
       if (typeof loadLibrary === "function" && lib.videos.length) loadLibrary();
     } catch (err) {
       e.target.checked = !e.target.checked;

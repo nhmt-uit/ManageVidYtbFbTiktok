@@ -13,12 +13,13 @@ from pathlib import Path
 from . import pages
 
 FILE = "xpost.json"
-PLATFORMS = ("youtube", "tiktok")
-LABELS = {"youtube": "YouTube Shorts", "tiktok": "TikTok"}
+PLATFORMS = ("facebook", "instagram", "youtube", "tiktok")
+LABELS = {"facebook": "Facebook", "instagram": "Instagram", "youtube": "YouTube Shorts", "tiktok": "TikTok"}
 STATUSES = ("todo", "scheduled", "posted")
+DONE = ("scheduled", "posted")   # đã hẹn trên nền tảng = file đã tải lên, coi như xong (không cần giữ file trong máy)
 URL_MAX = 300
 YT_TITLE_MAX = 100
-REMIND_AFTER_DAYS = 2   # FB đã đăng quá số ngày này mà YT/TT chưa đăng thì nhắc
+REMIND_AFTER_DAYS = 2   # FB đã đăng quá số ngày này mà còn thiếu nơi khác thì nhắc
 
 
 def read(folder: Path) -> dict:
@@ -41,8 +42,8 @@ def clean_url(url) -> str:
     url = str(url or "").strip()
     if not url:
         return ""
-    if len(url) > URL_MAX or not re.match(r"^https://([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com)/\S*$", url, re.I):
-        raise ValueError("Link phải là link https của YouTube hoặc TikTok.")
+    if len(url) > URL_MAX or not re.match(r"^https://([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|instagram\.com)/\S*$", url, re.I):
+        raise ValueError("Link phải là link https của Facebook, Instagram, YouTube hoặc TikTok.")
     return url
 
 
@@ -80,18 +81,22 @@ def _sched(folder: Path) -> dict:
 
 
 def required(folder: Path, sched: dict | None = None) -> list[str]:
-    """Nền tảng phải đăng thêm cho video này: theo Page đã hẹn video (chưa hẹn thì không bắt buộc gì)."""
+    """Nền tảng phải đăng tay cho video này. Đã hẹn qua app: theo Page đã hẹn (Facebook do lịch lo).
+    Chưa hẹn: chỉ khi Page sở hữu thư mục đăng Facebook bằng tay."""
     sched = _sched(folder) if sched is None else sched
-    if not sched:
-        return []
-    p = pages.resolve(sched)
-    return pages.platforms_of(p) if p else []
+    if sched:
+        p = pages.resolve(sched)
+        return [x for x in pages.platforms_of(p) if x != "facebook"] if p else []
+    from . import library
+    p = pages.get(library.owner_of_dir(folder))
+    plats = pages.platforms_of(p) if p else []
+    return plats if "facebook" in plats else []
 
 
 def missing(folder: Path, sched: dict | None = None) -> list[str]:
-    """Nền tảng bắt buộc mà video chưa "đã đăng"."""
+    """Nền tảng bắt buộc mà video chưa hẹn / chưa đăng."""
     st = read(folder)
-    return [p for p in required(folder, sched) if st[p]["status"] != "posted"]
+    return [p for p in required(folder, sched) if st[p]["status"] not in DONE]
 
 
 def blocked_reason(folder: Path) -> str:
@@ -99,17 +104,21 @@ def blocked_reason(folder: Path) -> str:
     miss = missing(folder)
     if not miss:
         return ""
-    return "Video chưa đánh dấu đã đăng " + ", ".join(LABELS[p] for p in miss) + ": đăng xong rồi đánh dấu ở mục Video trước khi xoá."
+    return "Video chưa đánh dấu đã hẹn/đã đăng " + ", ".join(LABELS[p] for p in miss) + ": đăng hoặc hẹn xong rồi đánh dấu ở mục Video trước khi xoá."
 
 
 # ---------- Nội dung để copy ----------
 def texts(folder: Path) -> dict:
-    """Tiêu đề (dòng đầu của nội dung đăng, bỏ hashtag), hashtag và cả nội dung."""
+    """Tiêu đề (dòng đầu của nội dung đăng, bỏ hashtag), hashtag (tên kênh đứng đầu), cả nội dung,
+    và "combo" = tiêu đề + hashtag trên một dòng để chép một lần."""
     from . import library
     caption = library.build_caption(folder)
     tags = list(dict.fromkeys(library.HASHTAG_RE.findall(caption)))
     if not tags:
         tags = [t.strip() for t in library._read(folder / "hashtags.txt").splitlines() if t.strip().startswith("#")]
+    ch = pages.channel_tag(library.page_of_video(folder))
+    if ch:
+        tags = [ch] + [t for t in tags if t.lower() != ch.lower()]
     title = ""
     for line in caption.splitlines():
         t = re.sub(r"\s+", " ", library.HASHTAG_RE.sub("", line)).strip()
@@ -118,12 +127,15 @@ def texts(folder: Path) -> dict:
             break
     if not title:
         title = library._read(folder / "title.txt")
-    return {"title": title, "title_len": len(title), "title_max": YT_TITLE_MAX, "hashtags": " ".join(tags), "caption": caption}
+    hashtags = " ".join(tags)
+    combo = " ".join(x for x in (title, hashtags) if x)
+    return {"title": title, "title_len": len(title), "title_max": YT_TITLE_MAX, "hashtags": hashtags, "caption": caption,
+            "combo": combo, "combo_len": len(combo)}
 
 
 # ---------- Nhắc khi còn thiếu ----------
 def overdue_missing(now: datetime | None = None) -> dict:
-    """{page_id: [rel...]}: video FB đã đăng quá REMIND_AFTER_DAYS ngày mà còn thiếu YT/TT."""
+    """{page_id: [rel...]}: video FB đã đăng quá REMIND_AFTER_DAYS ngày mà còn thiếu nơi khác."""
     from . import config
     from .commenter import _parse
     now = now or datetime.now().astimezone()
@@ -151,7 +163,7 @@ def alerts(job=None) -> None:
     for pid, rels in overdue_missing().items():
         p = pages.get(pid)
         name = pages.label(p) if p else "Page"
-        msg = f"{len(rels)} video đã lên Facebook hơn {REMIND_AFTER_DAYS} ngày nhưng chưa đánh dấu đã đăng YouTube/TikTok. Mở mục Video, lọc \"Thiếu YT/TT\"."
+        msg = f"{len(rels)} video đã lên Facebook hơn {REMIND_AFTER_DAYS} ngày nhưng chưa đánh dấu đã hẹn/đã đăng đủ các nơi khác. Mở mục Video, lọc \"Đăng chưa đủ\"."
         if job:
             job.log(f"Đa nền tảng ({name}): {msg}")
-        notify.send(f"Còn thiếu YouTube/TikTok: {name}", msg, key=f"xpost:{pid}", ttl_hours=24)
+        notify.send(f"Còn đăng thiếu: {name}", msg, key=f"xpost:{pid}", ttl_hours=24)
