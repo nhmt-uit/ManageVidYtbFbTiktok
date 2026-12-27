@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "historyId": "e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a",
+  "currentRevision": "b98d4510-973b-4931-9f35-61e91216e4b1",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/7a/7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8"
+    },
+    "CLAUDE.md": {
+      "hash": "90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/90/90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "1db4d81aa336ee37bcb210e302ad08b0cfa7ad97f38b03169c6f0ca5cdaf090c",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/1d/1db4d81aa336ee37bcb210e302ad08b0cfa7ad97f38b03169c6f0ca5cdaf090c"
+    },
+    "meta.json": {
+      "hash": "e454feff933086c52a6d9624a3a07eb726b5800072872a088de8647046e61d9e",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/e4/e454feff933086c52a6d9624a3a07eb726b5800072872a088de8647046e61d9e"
+    },
+    "package.json": {
+      "hash": "ac0efec7990e6c7883d7de311e796280e37708adb1dda131a29b3ba9c59a6a3d",
+      "content": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/ac/ac0efec7990e6c7883d7de311e796280e37708adb1dda131a29b3ba9c59a6a3d"
+    }
+  },
+  "revisions": {
+    "b98d4510-973b-4931-9f35-61e91216e4b1": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797822237565,
+      "endedAt": 1797822237566,
+      "files": {
+        "index.html": {
+          "before": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/e0/e095ca37dd941163e67ec2277dafb9cb5ecddc714159bf6f317e18c138463ed2",
+          "after": "/Users/tunguyen/.cache/hyperframes/history/e8ad1f09-d5ce-4273-b61e-ddd61e3b6c8a/blobs/1d/1db4d81aa336ee37bcb210e302ad08b0cfa7ad97f38b03169c6f0ca5cdaf090c"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "b98d4510-973b-4931-9f35-61e91216e4b1",
+      "id": "734949e7-1806-47e6-97a9-92efb8d07c68"
+    },
+    "revisions": {
+      "b98d4510-973b-4931-9f35-61e91216e4b1": [
+        {
+          "id": "734949e7-1806-47e6-97a9-92efb8d07c68",
+          "scope": "project",
+          "report": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/hf_test/demo/.hyperframes/artifacts/checks/734949e7-1806-47e6-97a9-92efb8d07c68.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797822240407,
+          "contentHash": "b9a1c316bc98fb325ee4c14c4856c87121329d5d9fed3e4b7410b541caa17abe",
+          "revision": "b98d4510-973b-4931-9f35-61e91216e4b1",
+          "inputFingerprint": "7c6f656e76ff58d82c0c7fefafb4f3bc58bf21e595e8945a94cceb86a30c5e8f",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "41c3a919-9877-47be-bab8-322f18d68915",
+        "scope": "project",
+        "report": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/hf_test/demo/.hyperframes/artifacts/checks/41c3a919-9877-47be-bab8-322f18d68915.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797822225347,
+        "contentHash": "af25e505098f0c287bc74aa4a7f748947758158a69f294395ab6438b469c4ce7",
+        "revision": null,
+        "inputFingerprint": "00a2c0513d0b540e0447215505a624a3a5c1d026d72be55450f08bd7bc127157",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "b7d9fb7c-e7de-40ac-99f9-2f71cf5f1f51",
+      "completedAt": 1797822364298,
+      "output": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/hf_test/hf_banh_chung.mp4",
+      "status": "completed",
+      "revision": "b98d4510-973b-4931-9f35-61e91216e4b1"
+    },
+    "retainedRevisions": [
+      "b98d4510-973b-4931-9f35-61e91216e4b1"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

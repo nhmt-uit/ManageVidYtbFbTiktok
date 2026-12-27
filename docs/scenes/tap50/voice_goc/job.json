@@ -1,0 +1,85 @@
+{
+ "voice": "Hải Đăng",
+ "takes": 4,
+ "post_filter": "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.32,rubberband=tempo=1.05:formant=preserved,volume=1.3,alimiter=limit=0.97",
+ "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+ "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+ "whisper_model": "/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items": [
+  {
+   "id": "T1",
+   "text": "Cây cau không có vòi, vậy mà trời mưa, nó rót nước đầy chum.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T1.wav"
+  },
+  {
+   "id": "T2",
+   "text": "Cu Tí đi vòng quanh gốc cau, tìm hoài không thấy cái vòi nào.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T2.wav"
+  },
+  {
+   "id": "T3",
+   "text": "Bà Hai chỉ lên: Bà quấn mo cau quanh thân, uốn thành cái máng. Mưa rơi trên tàu lá, theo thân chảy xuống máng, rồi vào chum đặt ngay gốc.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T3.wav"
+  },
+  {
+   "id": "T4",
+   "text": "Trời chưa mưa thì chỉ còn ngồi chờ. Chờ đến ngày thứ ba, Tí nhìn đám mây nào cũng ra cây kem.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T4.wav"
+  },
+  {
+   "id": "T5",
+   "text": "Trận mưa đầu tiên, Tí mừng quá, gác máng vào miệng chum ngay. Nước chảy xuống đục ngầu, lẫn lá khô và bụi.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T5.wav"
+  },
+  {
+   "id": "T6",
+   "text": "Cả chum nước ấy phải đổ đi, uổng mất một trận mưa.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T6.wav"
+  },
+  {
+   "id": "T7",
+   "text": "Bà nói: Nhiều nhà dặn, nước đầu trận cuốn hết bụi trên lá, trên thân. Cứ để nó chảy ra ngoài cho trôi sạch đã.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T7.wav"
+  },
+  {
+   "id": "T8",
+   "text": "Chờ nước trong, bà mới gác máng vào miệng chum. Nước mưa chảy tong tỏng, đầy dần.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T8.wav"
+  },
+  {
+   "id": "T9",
+   "text": "Chum đầy, bà rắc vài đóa hoa cau vào cho thơm. Nhiều nhà ngày xưa dùng nước chum như thế.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T9.wav"
+  },
+  {
+   "id": "T10",
+   "text": "Qua mùa mưa là mùa nắng. Tí gõ vào thành chum nghe rỗng, nước chỉ còn một chút đáy.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T10.wav"
+  },
+  {
+   "id": "T11",
+   "text": "Bà nói: Nước trời cho một mùa, phải chia cho cả năm. Từng gáo một, đừng tưới phí.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T11.wav"
+  },
+  {
+   "id": "T12",
+   "text": "Tí nhìn lên trời: Hết chờ mưa rồi, vòi đâu nữa hả bà?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T12.wav"
+  },
+  {
+   "id": "T13",
+   "text": "Mùa sau mưa về, chum đầy, nước dư tràn xuống gốc, tưới lại chính cây cau. Cau cho mo, mo dẫn nước, nước nuôi cau.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T13.wav"
+  },
+  {
+   "id": "T14",
+   "text": "Tí hỏi: Sao nhà mình không mở vòi nước máy cho tiện? Bà nói: Tiện thì tiện, nhưng nước mưa chỉ mất công chờ, và biết quý từng gáo.",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T14.wav"
+  },
+  {
+   "id": "T15",
+   "text": "Nước máy mở là có, nước mưa phải chờ trời. Chờ trời cho, hay trả tiền mua, theo bạn đằng nào đáng hơn? Bạn thấy sao?",
+   "out": "/Users/tunguyen/Documents/My_Project/Coding/ManageVideosTool/docs/scenes/tap50/voice_goc/T15.wav"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{"voice":"Tu_KeChuyen_1","takes":4,
+ "post_filter":"silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB:stop_silence=0.18,atempo=1.10",
+ "ffmpeg":"/opt/homebrew/bin/ffmpeg","whisper_cli":"/opt/homebrew/bin/whisper-cli",
+ "whisper_model":"/Users/tunguyen/tools/whisper.cpp/models/ggml-large-v3-turbo.bin",
+ "items":[
+ {"id":"L1","text":"Tối nhóm lửa, bà với bé Tí ngồi canh nồi bánh.","out":"L1.wav"},
+ {"id":"L2","text":"Khuya rồi, bà đi ngủ, ông ra thay bà.","out":"L2.wav"},
+ {"id":"L3","text":"Ông châm thêm nước sôi vào nồi.","out":"L3.wav"},
+ {"id":"L4","text":"Sáng ra, bánh vừa chín, thơm lừng.","out":"L4.wav"}]}
