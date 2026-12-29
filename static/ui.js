@@ -23,6 +23,7 @@ const ICONS = {
   sliders: '<path d="M4 7h8.5M18 7h2M4 17h2M11.5 17H20"/><circle cx="15.2" cy="7" r="2.6"/><circle cx="8.8" cy="17" r="2.6"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   folder: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4l2.2 2.5H18a2.5 2.5 0 0 1 2.5 2.5v6.5A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.7" cy="9.6" r="1.6"/><path d="m4.2 17 4.6-4.4 3.4 3.1 3.1-3 4.9 4.6"/>',
   copy: '<rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15A2 2 0 0 1 3.5 13V5.5a2 2 0 0 1 2-2H13a2 2 0 0 1 2 2"/>',
   doc: '<path d="M13.5 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V9zM13.5 3.5V9H19M9 13h6M9 16.5h4"/>',
   more: '<g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g>',

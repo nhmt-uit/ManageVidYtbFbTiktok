@@ -7,7 +7,7 @@ import re
 import threading
 from pathlib import Path
 
-from . import commenter, config, pages, publish, reelcheck, xpost
+from . import commenter, config, pages, publish, reelcheck, thumbs, xpost
 from .videofile import APPROVED, DRAFT, video_file
 
 DATE_RE = re.compile(r"^(\d{8}) - ")
@@ -288,6 +288,11 @@ def add_channel_tag(caption: str, tag: str) -> str:
     return (caption.rstrip() + "\n\n" + tag).strip()
 
 
+def file_tags(folder: Path) -> list[str]:
+    """Hashtag trong hashtags.txt, mỗi dòng một thẻ hay cả dãy trên một dòng đều đọc được."""
+    return list(dict.fromkeys(t for t in _read(folder / "hashtags.txt").split() if len(t) > 1 and t.startswith("#")))
+
+
 def build_caption(folder: Path, page_id: str | None = None) -> str:
     """Nội dung sẽ đăng lên Facebook.
 
@@ -303,7 +308,7 @@ def build_caption(folder: Path, page_id: str | None = None) -> str:
         return add_channel_tag(custom[:MAX_CAPTION - len(tag) - 2], tag)
     caption = limit_hashtags(_read(folder / "description.txt") or _read(folder / "title.txt"))
     if not HASHTAG_RE.search(caption):
-        tags = [t for t in _read(folder / "hashtags.txt").splitlines() if t.strip() and len(t) <= 25][:max_hashtags() or DEFAULT_MAX_HASHTAGS]
+        tags = [t for t in file_tags(folder) if len(t) <= 25][:max_hashtags() or DEFAULT_MAX_HASHTAGS]
         if tags:
             caption = (caption + "\n\n" + " ".join(tags)).strip()
     return add_channel_tag(caption[:MAX_CAPTION - len(tag) - 2], tag)
@@ -368,6 +373,7 @@ def _video_info(root: Path, vdir: Path, channel_dir: Path | None) -> dict:
         "source": src.relative_to(root).as_posix() if src else "",   # bản làm ra: thư mục nguồn của nó
         "is_source": src is None and is_source(vdir),                # nguồn đã có bản làm ra: không hẹn giờ
         "derived_name": vdir.name if src else "",
+        **thumbs.summary(vdir),   # thumb, thumb_old: ảnh bìa thumb.jpg
     }
 
 

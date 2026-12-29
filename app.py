@@ -5,15 +5,18 @@ Chạy:  ./run.sh   (hoặc: python app.py)  rồi mở http://127.0.0.1:5173
 """
 from __future__ import annotations
 
+import json
 import os
+import tempfile
 import threading
 import webbrowser
 from datetime import datetime
+from pathlib import Path
 
-from flask import Flask, abort, jsonify, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_from_directory
 
 from core import commenter, editor, translate, config, downloader, fbgate, library, manage, notify, pages, planner, publish, reelcheck, scheduler, stats, stock, tokens, ytdlp_update
-from core import dub, handpost, linkfile, removed, videofile, xpost
+from core import dub, handpost, hooks, linkfile, removed, thumbs, videofile, xpost
 from core.jobs import manager
 
 config.load_env()
@@ -293,6 +296,119 @@ def media(rel):
         abort(404)
     name = videofile.DRAFT if request.args.get("draft") == "1" else videofile.video_file(folder).name
     return send_from_directory(root, f"{rel}/{name}", conditional=True)
+
+
+# ---------- Ảnh bìa (thumb.jpg cạnh video.mp4, xem core/thumbs.py) ----------
+def _thumb_folder(d) -> Path:
+    return library.resolve(str(d.get("rel", "")))
+
+
+@app.get("/thumb/<path:rel>")
+def thumb_file(rel):
+    """Ảnh bìa của một video (giao diện gắn ?v=phiên bản nên được trình duyệt giữ lại)."""
+    try:
+        folder = library.resolve(rel)
+    except ValueError:
+        abort(404)
+    return send_from_directory(str(folder), thumbs.FILE, conditional=True, max_age=86400)
+
+
+@app.get("/api/thumb")
+def api_thumb():
+    """Thông tin để mở hộp thoại ảnh bìa: cách làm đang lưu, các giây lấy thử, chữ rút từ tiêu đề."""
+    try:
+        folder = _thumb_folder(request.args)
+    except ValueError as e:
+        return err(str(e), 404)
+    info = editor.probe_media(videofile.video_file(folder))
+    if not info["duration"]:
+        return err("Không đọc được video.")
+    spec = thumbs.read(folder)
+    return jsonify({**thumbs.summary(folder), "spec": thumbs.clean_spec(spec) if spec else None, "times": thumbs.times_of(info["duration"]),
+                    "duration": info["duration"], "land": info["width"] >= info["height"] * 1.2, "styles": list(thumbs.STYLES.items()),
+                    "style": thumbs.default_style(folder), "lines": thumbs.from_title(xpost.texts(folder)["title"]), "claude": bool(hooks.find_claude())})
+
+
+@app.get("/api/thumb/frame")
+def api_thumb_frame():
+    """Một khung hình nhỏ của video (?rel=&t=giây)."""
+    try:
+        folder, t = _thumb_folder(request.args), float(request.args.get("t", 0))
+    except ValueError as e:
+        return err(str(e), 404)
+    with tempfile.TemporaryDirectory(prefix="mvt-frame-") as tmp:
+        out = Path(tmp, "f.jpg")
+        try:
+            ok = thumbs.grab(folder, t, out, 240)
+        except thumbs.ThumbError as e:
+            return err(str(e))
+        if not ok:
+            abort(404)
+        return Response(out.read_bytes(), mimetype="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
+
+
+@app.post("/api/thumb/preview")
+def api_thumb_preview():
+    """Ghép thử, trả thẳng ảnh JPEG, chưa lưu gì. Khung và chỗ đặt chữ app đã chọn nằm ở header X-Thumb."""
+    d = body()
+    try:
+        with tempfile.TemporaryDirectory(prefix="mvt-prev-") as tmp:
+            out = Path(tmp, "p.jpg")
+            done = thumbs.render(_thumb_folder(d), thumbs.clean_spec(d), out)
+            return Response(out.read_bytes(), mimetype="image/jpeg", headers={"X-Thumb": json.dumps({"t": done["t"]}), "Cache-Control": "no-store"})
+    except ValueError as e:
+        return err(str(e), 404)
+    except thumbs.ThumbError as e:
+        return err(str(e))
+
+
+@app.post("/api/thumb/suggest")
+def api_thumb_suggest():
+    """Nhờ Claude viết vài phương án chữ cho ảnh bìa của một video (chỉ gửi chữ)."""
+    try:
+        return jsonify({"options": thumbs.suggest(_thumb_folder(body()))})
+    except ValueError as e:
+        return err(str(e), 404)
+    except (thumbs.ThumbError, hooks.HookError) as e:
+        return err(str(e))
+
+
+@app.post("/api/thumb/save")
+def api_thumb_save():
+    d = body()
+    try:
+        folder = _thumb_folder(d)
+        thumbs.save(folder, thumbs.clean_spec(d), "hand")
+        return jsonify(thumbs.summary(folder))
+    except ValueError as e:
+        return err(str(e), 404)
+    except thumbs.ThumbError as e:
+        return err(str(e))
+    except OSError as e:
+        return err(f"Không ghi được ảnh bìa ({type(e).__name__}).")
+
+
+@app.post("/api/thumb/delete")
+def api_thumb_delete():
+    try:
+        thumbs.remove(_thumb_folder(body()))
+    except ValueError as e:
+        return err(str(e), 404)
+    return jsonify({"ok": True})
+
+
+@app.post("/api/thumbs/run")
+def api_thumbs_run():
+    """Tạo ảnh bìa hàng loạt cho các video chưa lên lịch, chưa đăng (chạy nền)."""
+    d = body()
+    rels = d.get("rels")
+    if not isinstance(rels, list) or not rels or len(rels) > 5000 or not all(isinstance(r, str) for r in rels):
+        return err("Chưa chọn video nào.")
+    if manager.has_running("thumbs"):
+        return err("Đang tạo ảnh bìa, đợi xong rồi thử lại (xem ở Nhật ký).")
+    page = pages.get(str(d.get("page_id") or ""))
+    title = f"Tạo ảnh bìa: {pages.label(page)}" if page else "Tạo ảnh bìa"
+    return jsonify({"job": manager.start("thumbs", title, thumbs.run, rels, bool(d.get("redo")), page_id=page["id"] if page else "").id})
 
 
 # ---------- Chỉnh sửa video: phiên âm, phụ đề, xuất bản 9:16 ----------

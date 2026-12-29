@@ -70,12 +70,25 @@ Thanh bên trái gồm hai phần: các mục chính ở trên (**Tổng quan, T
 
 ## Màn hình Video
 
-Lọc bằng Page (thanh bên), tab trạng thái (Tất cả, Chưa lên lịch, Chờ đăng, Đã đăng, Lỗi / quá giờ, Đăng chưa đủ), ô thư mục, ô tình trạng chỉnh sửa và ô tìm theo tên.
+Lọc bằng Page (thanh bên), tab trạng thái (Tất cả, Chưa lên lịch, Chờ đăng, Đã đăng, Lỗi / quá giờ, Đăng chưa đủ), ô thư mục, ô tình trạng chỉnh sửa và ô tìm theo tên. Đổi sang Fanpage khác thì mọi bộ lọc trở về mặc định.
 
-- Mỗi thẻ có **một nút chính theo tình trạng** (Lên lịch, Đổi giờ, Hẹn lại, Xem bài, Đã đăng đủ...), nút copy tiêu đề và hashtag, nút mở thư mục, và nút **⋯** chứa mọi việc còn lại (sửa nội dung, chỉnh sửa video, huỷ lịch, comment ngay, xoá...).
+- Mỗi thẻ có **một nút chính theo tình trạng** (Lên lịch, Đổi giờ, Hẹn lại, Xem bài, Đã đăng đủ...), hai nút copy **Tiêu đề** và **Cả bài**, nút ảnh bìa (chấm vàng = chưa có), nút mở thư mục, và nút **⋯** chứa mọi việc còn lại (sửa nội dung, chỉnh sửa video, huỷ lịch, comment ngay, xoá...).
 - Hàng nhãn Facebook, YouTube, TikTok, Instagram cho biết video đã đăng ở đâu; bấm vào nhãn để đánh dấu hoặc dán link bài.
-- Nút **Công cụ** ở góc trên: Kiểm tra trạng thái, Kiểm tra chuẩn Reels, Đọc lại thư mục, Video đã xoá.
+- Nút **Công cụ** ở góc trên: Kiểm tra trạng thái, Kiểm tra chuẩn Reels, Tạo ảnh bìa, Đọc lại thư mục, Video đã xoá.
 - Làm hàng loạt (lên lịch, huỷ lịch, hẹn lại) thì các video được chọn phải cùng một Page.
+
+## Ảnh bìa (thumbnail)
+
+Mỗi video chưa đăng có thể có một ảnh bìa `thumb.jpg` nằm cạnh `video.mp4` (dọc 1080x1920, ngang 1280x720). Đăng tay thì tải file này lên cùng video.
+
+- **Làm hàng loạt:** tab Chưa lên lịch có nút **Tạo ảnh bìa** (cả trong Công cụ), làm cho mọi video chưa lên lịch, chưa đăng và chưa có ảnh theo Page và bộ lọc đang xem. Muốn chọn từng video thì tích rồi bấm **Ảnh bìa** ở thanh dưới. Chạy nền, khoảng 2 đến 3 giây mỗi video, dừng được ở Nhật ký.
+- **App chọn khung hình** bằng bộ nhận diện có sẵn của macOS (người, chó mèo, con vật, món ăn, độ nét, màu), chữ không đè lên mặt, phụ đề in sẵn bị che hoặc cắt ra ngoài. Hình không gửi đi đâu.
+- **Chữ** do Claude viết theo tiêu đề và nội dung bài (chỉ gửi chữ, 20 video mỗi lần hỏi). Không có Claude Code thì rút từ tiêu đề tiếng Việt; tiêu đề chưa dịch thì ảnh không có chữ.
+- **Sửa một ảnh:** bấm biểu tượng ảnh trên thẻ: đổi chữ, nhờ Claude viết 5 câu khác, đổi màu, chỗ đặt chữ, khung hình (hoặc kéo tới đúng giây), xem trước ngay. Cách làm lưu ở `thumb.json`.
+- Duyệt bản chỉnh sửa mới thì ảnh cũ bị coi là chưa đúng và lần tạo hàng loạt sau sẽ làm lại, giữ nguyên chữ bạn đã sửa tay.
+- **Khi hẹn giờ qua app**, app gắn luôn ảnh bìa vào bài (thêm 1 lượt gọi Facebook mỗi video). Phần này **chưa kiểm chứng với Facebook thật**: nếu Facebook từ chối thì bài vẫn hẹn bình thường, Nhật ký báo để bạn gắn tay trong Meta Business Suite.
+- YouTube: tải `thumb.jpg` trong YouTube Studio **trên máy tính** (Nội dung > chọn video hoặc Shorts > Hình thu nhỏ). App điện thoại chỉ cho Shorts chọn khung hình, không tải ảnh lên được.
+- Lần đầu dùng, app tự biên dịch `tools/anh_bia.swift` (vài giây, cần Xcode Command Line Tools: `xcode-select --install`).
 
 ## Thư mục video và nơi đăng
 
@@ -98,7 +111,7 @@ YouTube và TikTok khoá video đăng qua API ở chế độ riêng tư cho t�
 
 - Bật ở Cài đặt > Fanpage, bấm vào tên Page, khung "Nơi đăng ngoài lịch Facebook": bật YouTube Shorts, TikTok (từng Page).
 - Mục Video: mỗi video đã hẹn của Page đó có 3 ô Facebook / YouTube / TikTok. Ô Facebook tự cập nhật; bấm ô YouTube hoặc TikTok để đổi Chưa đăng → Đã hẹn → Đã đăng (khi đánh dấu Đã đăng có thể dán link bài). Trạng thái lưu ở `xpost.json` trong thư mục video.
-- Nút Copy tiêu đề (dòng đầu của nội dung đăng, bỏ hashtag; báo nếu dài quá 100 ký tự của YouTube), Copy hashtag, Copy cả bài, Mở thư mục (Finder), Mở video.
+- Hai nút copy nằm ngay trên thẻ video. **Tiêu đề**: tiêu đề + 2 đến 3 hashtag (tên kênh đứng đầu), luôn gọn trong 100 ký tự để dán thẳng vào ô tiêu đề YouTube; tiêu đề dài quá thì dừng ở hết câu hoặc hết vế. Video nước ngoài có tiêu đề gốc chữ Trung mà bài đã viết tiếng Việt thì lấy dòng đầu tiếng Việt. **Cả bài**: toàn bộ nội dung đăng, không cắt.
 - Bộ lọc "Đăng chưa đủ": video đã lên ít nhất một nơi mà còn nơi khác chưa hẹn hoặc chưa đăng.
 - Page đăng tay cả Facebook: bật "Facebook, đăng tay" (và Instagram) ở cùng chỗ đó. Video đã đánh dấu Facebook thì không hẹn giờ qua app nữa; nút "Đã đăng đủ" đánh dấu mọi nơi một lần.
 - Bài Facebook đăng tay được **tự nhận**: 15 phút một lần (hoặc bấm **Kiểm tra trạng thái** ở tab Tất cả), app đọc 50 đến 100 video gần nhất của Page và khớp với video trong máy theo link Facebook bạn dán, hoặc theo nội dung bài / tiêu đề (bỏ hashtag, emoji). Khớp một-một thì ghi `scheduled.json` (`by_hand`), từ đó trạng thái, tự comment, thống kê và tự xoá chạy như bài hẹn qua app, không tính vào giới hạn 24 giờ. Không chắc (trùng nhiều bài, sửa hẳn nội dung khi đăng) thì bỏ qua: dán link bài vào ô Facebook. Chỉ nhận bài đã đăng, bài còn chờ giờ thì giữ dấu "Đã hẹn". Page đã tự comment vào bài thì app không comment nữa.
@@ -142,6 +155,7 @@ Nằm trong nút **Công cụ**; công cụ hợp với tab đang mở thì có 
 | --- | --- | --- |
 | **Kiểm tra chuẩn Reels** | soát file các video chưa lên lịch (dọc 9:16, 3 đến 90 giây, tối thiểu 540x960, có tiếng) bằng ffprobe. **Kiểm tra Reels lại từ đầu** soát cả video đã soát rồi | không |
 | **Kiểm tra trạng thái** | hỏi Facebook lần lượt từng bài đã hẹn (bỏ qua bài đã đăng): đã đăng, lỗi hay đã bị xóa | có (chỉ đọc) |
+| **Tạo ảnh bìa** | chọn khung hình và in chữ cho các video chưa đăng, chưa có ảnh (xem mục Ảnh bìa) | không |
 | **Đọc lại thư mục trên máy** | đọc lại danh sách (video mới tải, file bạn vừa sửa) | không |
 
 ### Chọn nhiều video và thao tác hàng loạt
@@ -150,8 +164,8 @@ Nút **Chọn** ở góc phải có: chọn tất cả, hoặc chọn vừa đ�
 
 | Tab | Ô chọn ở thẻ video | **Tất cả** | **Vừa đủ để đăng trong...** | Nút hiện ra khi có video được chọn |
 | --- | --- | --- | --- | --- |
-| Tất cả | video chưa lên lịch | tất cả video chưa lên lịch đang hiện | dùng được | **Lên lịch...** |
-| Chưa lên lịch | video chưa lên lịch | tất cả video đang hiện | dùng được | **Lên lịch...** |
+| Tất cả | video chưa lên lịch | tất cả video chưa lên lịch đang hiện | dùng được | **Lên lịch...**, **Ảnh bìa** |
+| Chưa lên lịch | video chưa lên lịch | tất cả video đang hiện | dùng được | **Lên lịch...**, **Ảnh bìa** |
 | Chờ đăng | bài đã hẹn, chưa đăng | tất cả bài chờ đăng đang hiện | tắt (không có gì để lên lịch) | **Huỷ lịch** |
 | Lỗi / quá giờ | bài báo lỗi, bài quá giờ mà chưa đăng, video bị thiếu trên Facebook | tất cả bài đang hiện | tắt | **Huỷ lịch** (bài quá giờ) và **Hẹn lại** (bài lỗi hoặc thiếu) |
 | Đã đăng | không có | tắt | tắt | không có |
@@ -403,7 +417,7 @@ Mỗi bài đăng lấy nội dung theo thứ tự:
 2. Nếu không thì dùng **mô tả** của video (`description.txt`), thường đã chứa tiêu đề và hashtag.
 3. Mô tả trống thì dùng tiêu đề (`title.txt`).
 
-App không ghép thêm hashtag từ `hashtags.txt` (file đó còn chứa các thẻ ẩn của YouTube). Chỉ khi nội dung hoàn toàn không có hashtag, app mới thêm tối đa 5 hashtag ngắn.
+App không ghép thêm hashtag từ `hashtags.txt` (file đó còn chứa các thẻ ẩn của YouTube). Chỉ khi nội dung hoàn toàn không có hashtag, app mới thêm tối đa 5 hashtag ngắn (mỗi dòng một thẻ hay cả dãy trên một dòng đều đọc được).
 
 **Giới hạn hashtag:** nội dung lấy từ mô tả hoặc tiêu đề chỉ giữ tối đa **5 hashtag đầu tiên**; thẻ trùng (không phân biệt hoa thường, kể cả dính liền như `#a#a`) bị bỏ và không tính vào 5. Thẻ nằm giữa câu mà bị bỏ thì chỉ mất dấu `#`, chữ vẫn còn. Link và chữ như `C#` không bị đụng. Caption bạn tự sửa tay (`caption.txt`) giữ nguyên, không cắt. Đổi mức giới hạn bằng `MAX_HASHTAGS` trong `.env` (0 = không giới hạn). Bài đã hẹn từ trước không bị đổi, chỉ áp dụng cho bài hẹn sau này. Nút **Khôi phục mặc định** trong hộp sửa sẽ xóa `caption.txt`.
 
@@ -456,6 +470,7 @@ OfflineYtb/
         ├── scheduled.json              # có sau khi đã hẹn giờ, kèm Page, trạng thái đăng và comment
         ├── scheduled.old.json          # (tùy chọn) lịch cũ sau khi bấm Hẹn lại
         ├── xpost.json                  # (tùy chọn) trạng thái đăng tay YouTube Shorts / TikTok
+        ├── thumb.jpg, thumb.json       # (tùy chọn) ảnh bìa và cách làm ảnh đó
         ├── subs.json                   # (tùy chọn) phụ đề của bước Chỉnh sửa, gồm cả câu gốc nếu đã dịch (xoá sau khi duyệt)
         ├── voice.mp3                   # (tùy chọn) giọng đọc của bạn (đuôi có thể khác)
         ├── edit.json                   # (tùy chọn) cài đặt lần xuất gần nhất

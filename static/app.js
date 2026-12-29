@@ -201,7 +201,7 @@ $("#setnav").addEventListener("click", (e) => {
   if (b) showView("settings", b.dataset.sub);
 });
 
-// Đổi Fanpage đang xem: trạng thái của Page cũ (video đã chọn, tuần đang xem, khung lên lịch) được dọn đi
+// Đổi Fanpage đang xem: trạng thái của Page cũ (video đã chọn, bộ lọc, tuần đang xem, khung lên lịch) được dọn đi
 function setScope(id) {
   if (id === app.scope) return true;
   const busy = busyMsg();
@@ -209,6 +209,8 @@ function setScope(id) {
   app.scope = id;
   rememberPage("lib-scope", id);
   lib.selected.clear();
+  lib.status = lib.edit = "all";   // Page mới thì xem từ đầu, không giữ bộ lọc của Page cũ (goPage đặt lại sau nếu cần)
+  $("#lib-q").value = "";
   $("#lib-channel").value = "__all";
   selMsg("");
   cal.start = "";
@@ -569,9 +571,7 @@ async function xpostCopy(rel, what) {
     const t = await api("/api/xpost/text?rel=" + encodeURIComponent(rel));
     const text = t[what] || "";
     if (!text) { toastBad("Video này chưa có nội dung để chép."); return; }
-    const msg = { combo: "Đã chép tiêu đề và hashtag.", caption: "Đã chép cả bài." }[what] || "Đã chép.";
-    await veCopy(text, what === "combo" && t.combo_len > t.title_max
-      ? `${msg} Dài ${t.combo_len} ký tự, ô tiêu đề YouTube chỉ nhận ${t.title_max}.` : msg);
+    await veCopy(text, what === "combo" ? `Đã chép tiêu đề và hashtag (${t.combo_len} ký tự).` : "Đã chép cả bài.");
   } catch (e) { toastBad(e.message); }
 }
 async function xpostOpen(rel, what) {
@@ -744,7 +744,7 @@ function nextAct(v) {
   if (!v.scheduled && !fbByHand(v)) {
     if (isBadReel(v)) return ["vedit", "Sửa video", "scissors"];
     if (!v.owner) return ["vedit", "Chỉnh sửa", "scissors"];
-    return (v.xpost_required || []).includes("facebook") ? ["combo", "Copy bài", "copy"] : ["schedone", "Lên lịch", "calplus"];
+    return (v.xpost_required || []).includes("facebook") ? ["xpall", "Đã đăng đủ", "check"] : ["schedone", "Lên lịch", "calplus"];
   }
   if (canManage(v)) return ["retime", "Đổi giờ", "clock"];
   if (safeLink(v.permalink)) return ["view", "Xem bài", "ext"];
@@ -760,6 +760,7 @@ function cardHtml(v) {
     <article class="card${lib.selected.has(v.rel) ? " sel" : ""}" data-rel="${esc(v.rel)}">
       <div class="thumb">
         <video${land ? ' class="land"' : ""} data-src="${esc(mediaUrl(v.rel) + ("?e=" + v.size_mb))}" playsinline muted preload="none" tabindex="-1"></video>
+        ${v.thumb ? `<img class="cover${land ? " land" : ""}" src="${esc(coverUrl(v))}" alt="" loading="lazy" decoding="async">` : ""}
         <button class="play" type="button" data-act="play" aria-label="Phát ${esc(v.title)}"><span>${ic("play")}</span></button>
         ${k ? `<label class="pick" title="Chọn video"><input type="checkbox" aria-label="Chọn ${esc(v.title)}" ${lib.selected.has(v.rel) ? "checked" : ""}></label>` : ""}
         <div class="thumb-tags">${land ? '<span class="badge">16:9</span>' : ""}${many ? avatar(v.owner) : ""}</div>
@@ -769,20 +770,185 @@ function cardHtml(v) {
         <h4 title="${esc(v.title)}">${esc(v.title)}</h4>
         <p class="sub" title="${esc(sub)}">${esc(sub)}</p>
         ${xpostHtml(v)}${noteBadges(v)}
+        <div class="card-copy" role="group" aria-label="Copy để đăng">
+          <button type="button" data-act="combo" title="Copy tiêu đề + 2 đến 3 hashtag, tối đa 100 ký tự">${ic("copy")}Tiêu đề</button>
+          <button type="button" data-act="caption" title="Copy cả nội dung bài và hashtag">${ic("copy")}Cả bài</button>
+        </div>
         <div class="card-act">${btn}
-          <button class="icon-btn" type="button" data-act="combo" title="Copy tiêu đề + hashtag">${ic("copy")}</button>
+          <button class="icon-btn${needCover(v) ? " todo" : ""}" type="button" data-act="cover" title="${v.thumb ? "Sửa ảnh bìa" : "Tạo ảnh bìa"}">${ic("image")}</button>
           <button class="icon-btn" type="button" data-act="folder" title="Mở thư mục trong Finder">${ic("folder")}</button>
           <button class="icon-btn" type="button" data-act="menu" title="Thao tác khác" aria-haspopup="menu">${ic("more")}</button>
         </div>
       </div>
     </article>`;
 }
+/* ---------- Ảnh bìa (core/thumbs.py): thumb.jpg nằm cạnh video, để tải lên khi đăng tay ---------- */
+function coverUrl(v) { return "/thumb/" + v.rel.split("/").map(encodeURIComponent).join("/") + "?v=" + v.thumb; }
+// Video còn phải đăng (chưa lên lịch, chưa đăng ở đâu, không phải video nguồn)
+function isUnposted(v) { return !v.scheduled && !v.is_source && !Object.values(v.xpost || {}).some((x) => ["scheduled", "posted"].includes(x.status)); }
+function needCover(v) { return isUnposted(v) && (!v.thumb || v.thumb_old); }
+function scopeCovers() { return channelVideos().filter(needCover).map((v) => v.rel); }
+function selectedCovers() { return [...lib.selected].filter((r) => { const v = byRel(r); return v && isUnposted(v); }); }
+let coversRunning = false;
+async function makeCovers(rels, redo, sure = false) {
+  if (coversRunning) { toast("Đang tạo ảnh bìa, xem tiến độ ở Nhật ký."); return; }
+  if (!rels.length) return;
+  if (!sure && !(await ask(`Tạo ảnh bìa cho ${rels.length} video?\n\nApp chọn khung hình đẹp trong từng video rồi in chữ do Claude viết theo tiêu đề. Ảnh lưu thành thumb.jpg cạnh video, video không bị đụng tới.${rels.length > 20 ? "\n\nNhiều video thì mất vài phút, dừng được ở Nhật ký." : ""}`, { ok: "Tạo ảnh bìa" }))) return;
+  coversRunning = true;
+  toast("Đang tạo ảnh bìa...", 600000);
+  try {
+    const r = await api("/api/thumbs/run", "POST", { rels, redo, page_id: libPageId() });
+    let seen = -1;
+    const j = await waitJob(r.job, (s) => { if (s.progress.total && s.progress.done !== seen) { seen = s.progress.done; toast(`Đang tạo ảnh bìa ${seen}/${s.progress.total}...`, 600000); } });
+    if (j.status === "error") toastBad("Chưa tạo xong ảnh bìa: " + j.result, 9000); else toast(j.result, 8000);
+    if (app.view === "videos") await loadLibrary();
+  } catch (e) { toastBad(e.message); } finally { coversRunning = false; }
+}
+$("#lib-thumbs").addEventListener("click", () => makeCovers(scopeCovers(), false));
+$("#selbar-thumb").addEventListener("click", async () => {
+  const rels = selectedCovers(), fresh = rels.filter((r) => needCover(byRel(r))), had = rels.length - fresh.length;
+  if (fresh.length) { if (had) selMsg(`Bỏ qua ${had} video đã có ảnh bìa. Muốn làm lại thì chỉ chọn các video đó.`); makeCovers(fresh, false); return; }
+  if (await ask(`Làm lại ${had} ảnh bìa?\n\nẢnh cũ và chữ bạn đã sửa được thay bằng bản mới.`, { ok: "Làm lại" })) makeCovers(rels, true, true);
+});
+
+// Hộp thoại sửa ảnh bìa của một video
+const cv = { rel: "", spec: null, info: null, seq: 0, timer: 0, url: "" };
+function coverWait(text) { $("#th-wait").hidden = !text; $("#th-wait-t").textContent = text || ""; }
+function coverSeg(id, val) { $$(`#${id} button`).forEach((b) => { const on = b.dataset.v === String(val); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+function coverForm() {
+  const s = cv.spec;
+  coverSeg("th-hl", s.hl); coverSeg("th-style", s.style); coverSeg("th-zone", s.zone);
+  $$("#th-frames button").forEach((b) => { const on = s.t !== null && Math.abs(Number(b.dataset.t) - s.t) < 0.06; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  if (s.t !== null) $("#th-t").value = s.t;
+  $("#th-t-out").textContent = s.t === null ? "" : `${s.t.toFixed(1).replace(".", ",")} giây`;
+}
+async function openCover(rel) {
+  const v = byRel(rel);
+  if (!v) return;
+  let info;
+  try { info = await api("/api/thumb?rel=" + encodeURIComponent(rel)); } catch (e) { toastBad(e.message); return; }
+  cv.rel = rel; cv.info = info; cv.seq++;
+  const s = info.spec || { lines: info.lines, hl: info.lines.length - 1, style: info.style, zone: "", t: null };
+  cv.spec = { lines: [s.lines[0] || "", s.lines[1] || ""], hl: s.hl, style: s.style, zone: s.zone, t: s.t };
+  $("#th-title").textContent = info.thumb ? "Sửa ảnh bìa" : "Tạo ảnh bìa";
+  $("#th-name").textContent = info.thumb_old ? "Video đã đổi sau khi làm ảnh này, bấm Lưu để làm lại theo video mới." : v.title;
+  $("#th-l0").value = cv.spec.lines[0]; $("#th-l1").value = cv.spec.lines[1];
+  $("#th-style").innerHTML = info.styles.map(([k, n]) => `<button type="button" data-v="${esc(k)}">${esc(n)}</button>`).join("");
+  $("#th-frames").innerHTML = info.times.map((t) => `<button type="button" data-t="${t}" title="Giây ${String(t).replace(".", ",")}"><img src="/api/thumb/frame?rel=${encodeURIComponent(rel)}&t=${t}" alt="Khung hình ở giây ${t}"></button>`).join("");
+  $("#th-frames").classList.toggle("land", info.land);
+  $("#th-view").classList.toggle("land", info.land);
+  $("#th-t").max = Math.max(info.duration - 0.2, 0.1).toFixed(1);
+  $("#th-opts").hidden = true;
+  $("#th-ai").disabled = !info.claude;
+  $("#th-ai-note").textContent = info.claude ? "" : "Máy chưa có Claude Code";
+  $("#th-del").hidden = !info.thumb;
+  $("#th-img").hidden = !info.thumb;
+  if (info.thumb) $("#th-img").src = coverUrl({ rel, thumb: info.thumb });
+  coverForm();
+  if (!$("#th-dlg").open) $("#th-dlg").showModal();
+  if (info.thumb && !info.thumb_old) coverWait(""); else coverPreview(0);
+}
+function coverBody() {
+  const s = cv.spec, two = s.lines.map((x) => x.trim()), lines = two.filter(Boolean);
+  return { rel: cv.rel, lines, hl: s.hl < 0 ? -1 : lines.length < 2 ? lines.length - 1 : s.hl, style: s.style, zone: s.zone, t: s.t };
+}
+function coverPreview(wait = 350) {
+  clearTimeout(cv.timer);
+  const seq = ++cv.seq;
+  $("#th-save").disabled = true;
+  cv.timer = setTimeout(async () => {
+    coverWait(cv.spec.t === null ? "Đang chọn khung hình đẹp" : "Đang ghép ảnh");
+    try {
+      const r = await fetch("/api/thumb/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(coverBody()) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Lỗi " + r.status);
+      const blob = await r.blob(), got = JSON.parse(r.headers.get("X-Thumb") || "{}");
+      if (seq !== cv.seq) return;   // đã đổi tiếp trong lúc chờ
+      if (cv.spec.t === null && typeof got.t === "number") cv.spec.t = got.t;
+      if (cv.url) URL.revokeObjectURL(cv.url);
+      $("#th-img").src = cv.url = URL.createObjectURL(blob);
+      $("#th-img").hidden = false;
+      coverForm();
+      coverWait("");
+      $("#th-save").disabled = false;
+    } catch (e) {
+      if (seq !== cv.seq) return;
+      coverWait("");
+      $("#th-save").disabled = false;
+      toastBad(e.message);
+    }
+  }, wait);
+}
+["0", "1"].forEach((i) => $("#th-l" + i).addEventListener("input", (e) => { cv.spec.lines[i] = e.target.value; coverPreview(500); }));
+[["th-hl", "hl", Number], ["th-style", "style", String], ["th-zone", "zone", String]].forEach(([id, key, cast]) => $("#" + id).addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  cv.spec[key] = cast(b.dataset.v);
+  coverForm();
+  coverPreview(0);
+}));
+$("#th-frames").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  cv.spec.t = Number(b.dataset.t);
+  coverForm();
+  coverPreview(0);
+});
+$("#th-t").addEventListener("input", (e) => { cv.spec.t = Number(e.target.value); coverForm(); coverPreview(400); });
+$("#th-ai").addEventListener("click", async () => {
+  const btn = $("#th-ai"), rel = cv.rel;
+  btn.disabled = true;
+  $("#th-ai-note").innerHTML = '<span class="spin" aria-hidden="true"></span> Claude đang viết, khoảng 10 giây';
+  try {
+    const r = await api("/api/thumb/suggest", "POST", { rel });
+    if (cv.rel !== rel) return;
+    $("#th-opts").innerHTML = r.options.map((o) => `<button type="button" data-hl="${o.hl}" data-a="${esc(o.lines[0] || "")}" data-b="${esc(o.lines[1] || "")}">${o.lines.map(esc).join("<br>")}</button>`).join("");
+    $("#th-opts").hidden = false;
+    $("#th-ai-note").textContent = "Bấm một câu để dùng";
+  } catch (e) { if (cv.rel === rel) $("#th-ai-note").textContent = ""; toastBad(e.message); } finally { btn.disabled = false; }
+});
+$("#th-opts").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  cv.spec.lines = [b.dataset.a, b.dataset.b];
+  cv.spec.hl = Number(b.dataset.hl);
+  $("#th-l0").value = b.dataset.a; $("#th-l1").value = b.dataset.b;
+  coverForm();
+  coverPreview(0);
+});
+function coverChanged(rel, r) {
+  const v = byRel(rel);
+  if (v) Object.assign(v, { thumb: r.thumb, thumb_old: r.thumb_old });
+  if (app.view === "videos") renderLibrary();
+}
+$("#th-save").addEventListener("click", async () => {
+  const btn = $("#th-save"), rel = cv.rel;
+  btn.disabled = true;
+  try {
+    const r = await api("/api/thumb/save", "POST", coverBody());
+    coverChanged(rel, r);
+    $("#th-dlg").close();
+    toast("Đã lưu ảnh bìa (thumb.jpg cạnh video).");
+  } catch (e) { toastBad(e.message); } finally { btn.disabled = false; }
+});
+$("#th-del").addEventListener("click", async () => {
+  const rel = cv.rel;
+  if (!(await ask("Xoá ảnh bìa này?\n\nChỉ xoá thumb.jpg, video vẫn còn. Làm lại được bất cứ lúc nào.", { ok: "Xoá ảnh bìa", danger: true }))) return;
+  try {
+    await api("/api/thumb/delete", "POST", { rel });
+    coverChanged(rel, { thumb: "", thumb_old: false });
+    $("#th-dlg").close();
+    toast("Đã xoá ảnh bìa.");
+  } catch (e) { toastBad(e.message); }
+});
+$("#th-folder").addEventListener("click", () => xpostOpen(cv.rel, "folder"));
+$("#th-dlg").addEventListener("click", (e) => { if (e.target === $("#th-dlg")) $("#th-dlg").close(); });
+$("#th-dlg").addEventListener("close", () => { cv.seq++; clearTimeout(cv.timer); });
+
 function videoMenu(anchor, v) {
   const link = safeLink(v.permalink), g = videoGroup(v), del = deleteBlock(v);
   openMenu(anchor, [
     { label: "Sửa nội dung bài", icon: "pencil", desc: v.custom_caption ? "Đã sửa so với bản gốc" : "", run: () => openEdit(v.rel) },
-    { label: "Copy tiêu đề + hashtag", icon: "copy", run: () => xpostCopy(v.rel, "combo") },
-    { label: "Copy cả bài", icon: "doc", run: () => xpostCopy(v.rel, "caption") },
+    { label: v.thumb ? "Sửa ảnh bìa" : "Tạo ảnh bìa", icon: "image", desc: v.thumb_old ? "Video đã đổi sau khi làm ảnh này" : "", run: () => openCover(v.rel) },
     "-",
     g === "new" && !v.is_source && v.owner ? { label: "Lên lịch video này", icon: "calplus", off: isBadReel(v) ? "Video không đạt chuẩn đăng" : "", run: () => schedOne(v.rel) } : null,
     canManage(v) ? { label: "Đổi giờ đăng", icon: "clock", run: () => openRetime(v.rel, v.title, v.scheduled, videoTz(v)) } : null,
@@ -833,13 +999,16 @@ function renderLibrary() {
   }, { rootMargin: "300px" });
   $$("video", grid).forEach((v) => {
     const o = old.get(v.dataset.src);
-    if (o) { o.pause(); o.controls = false; v.replaceWith(o); } else observer.observe(v);
+    if (o) { o.pause(); o.controls = false; v.replaceWith(o); } else if (!v.nextElementSibling.matches(".cover")) observer.observe(v);   // có ảnh bìa thì khỏi nạp video cho tới khi bấm phát
   });
   renderStatusBar();
   renderEmpty(list);
   $("#lib-count").textContent = list.length ? `${list.length} video` : "";
   const onePage = !!libPageId();   // kiểm tra Reels / trạng thái chạy theo một Page
   $("#lib-reels").hidden = !onePage || lib.status !== "new" || !lib.reelcheck.available;
+  const nCover = scopeCovers().length;
+  $("#lib-thumbs").hidden = lib.status !== "new" || !nCover;
+  $("#lib-thumbs").innerHTML = `${ic("image")}Tạo ảnh bìa <b>${nCover}</b>`;
   $("#lib-check").hidden = !onePage || !["pending", "problem", "xmissing"].includes(lib.status);
   updateSchedCount();
 }
@@ -955,6 +1124,7 @@ function updateSchedCount() {
   $("#selbar").hidden = n === 0 || app.view !== "videos";
   const btn = (id, k, text, icon) => { const b = $(id); b.hidden = k === 0; b.innerHTML = `${ic(icon)}${text}${k === n ? "" : ` ${k}`}`; };   // chỉ ghi số khi nút áp dụng cho một phần số đã chọn
   btn("#selbar-go", nNew, "Lên lịch", "calplus");
+  btn("#selbar-thumb", selectedCovers().length, "Ảnh bìa", "image");
   btn("#selbar-cancel", nCancel, "Huỷ lịch", "x");
   btn("#selbar-rebook", nRebook, "Hẹn lại", "undo");
   btn("#selbar-del", nDel, "Xoá", "trash");
@@ -1023,7 +1193,9 @@ const CARD_ACTS = {
   xp: (v, b) => xpostMenu(b, v, b.dataset.p),
   xpall: (v) => xpostAll(v.rel),
   combo: (v) => xpostCopy(v.rel, "combo"),
+  caption: (v) => xpostCopy(v.rel, "caption"),
   folder: (v) => xpostOpen(v.rel, "folder"),
+  cover: (v) => openCover(v.rel),
   vedit: (v) => openVideoEdit(v.rel),
   schedone: (v) => schedOne(v.rel),
   retime: (v) => openRetime(v.rel, v.title, v.scheduled, videoTz(v)),
@@ -1071,6 +1243,7 @@ $("#lib-tools").addEventListener("click", () => {
     { label: "Kiểm tra trạng thái", icon: "refresh", off: one, desc: "Hỏi Facebook về các bài đã hẹn", run: () => checkStatus(libPageId()) },
     { label: "Kiểm tra chuẩn Reels", icon: "shield", off: one || noProbe, desc: "Soát video chưa lên lịch", run: () => checkReels(false) },
     { label: "Kiểm tra Reels lại từ đầu", icon: "shield", off: one || noProbe, desc: "Kể cả video đã soát rồi", run: () => checkReels(true) },
+    { label: "Tạo ảnh bìa", icon: "image", off: scopeCovers().length ? "" : "Video chưa đăng nào cũng đã có ảnh bìa", desc: `${scopeCovers().length} video chưa đăng, chưa có ảnh`, run: () => makeCovers(scopeCovers(), false) },
     { label: "Đọc lại thư mục trên máy", icon: "folder", run: async () => { await loadLibrary(); toast("Đã đọc lại thư mục video."); } },
     "-",
     { label: `Video đã xoá${lib.removed.length ? ` (${lib.removed.length})` : ""}`, icon: "trash", run: () => { loadRemoved(); $("#rm-dlg").showModal(); } },

@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import commenter, config, fbgate, library, pages, planner, ratelimit, reelcheck, xpost
+from . import commenter, config, fbgate, library, pages, planner, ratelimit, reelcheck, thumbs, xpost
 from .videofile import video_file
 
 
@@ -153,6 +153,15 @@ def schedule_page_video(page_id: str, token: str, video: Path, title: str, capti
     if fin.get("success") is False:
         raise RuntimeError(f"finish: {fin}")
     return str(video_id)
+
+
+def attach_cover(video_id: str, token: str, image: Path) -> None:
+    """Gắn ảnh bìa cho bài vừa hẹn: POST /{video_id}/thumbnails, is_preferred (cách Meta hướng dẫn cho ảnh bìa Reel).
+    Tài liệu không nói rõ với bài đang hẹn giờ nên nơi gọi phải coi lỗi ở đây là chuyện nhỏ: bài đã hẹn xong rồi."""
+    with open(image, "rb") as f:
+        r = fbgate.request("post", f"{config.graph_url()}/{video_id}/thumbnails", weight=fbgate.COSTS["cover"],
+                           data={"is_preferred": "true", "access_token": token}, files={"source": ("thumb.jpg", f, "image/jpeg")}, timeout=120)
+    _check(r, "thumbnails")
 
 
 def recent_created(page_id: str, hours: float = 24) -> list[datetime]:
@@ -316,7 +325,7 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
     # Giới hạn lượt gọi Facebook mỗi giờ của cả app (xem fbgate): mỗi video hẹn giờ tốn vài lượt gọi, chỉ xếp số video còn đủ lượt
     if folders and not dry_run:
         wait_min = fbgate.paused()
-        per = fbgate.COSTS["schedule"]
+        per = fbgate.COSTS["schedule"] + (fbgate.COSTS["cover"] if any((d / thumbs.FILE).is_file() for d in folders) else 0)
         can = fbgate.affordable("user") // per
         if wait_min:
             raise RuntimeError(
@@ -422,6 +431,12 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
             encoding="utf-8",
         )
         done += 1
+        if (folder / thumbs.FILE).is_file():
+            try:
+                attach_cover(video_id, token, folder / thumbs.FILE)
+                job.log("    Đã gắn ảnh bìa.")
+            except (fbgate.RateLimited, requests.RequestException, OSError, RuntimeError) as exc:   # bài đã hẹn xong, thiếu ảnh bìa không phải lỗi
+                job.log(f"    Lưu ý: bài đã hẹn giờ nhưng chưa gắn được ảnh bìa ({config.redact(str(exc))[:200].rstrip('.')}). Gắn tay {thumbs.FILE} trong Meta Business Suite nếu cần.")
         job.set_progress(i + 1, total)
         if i < total - 1:
             delay = eff["delay_seconds"]

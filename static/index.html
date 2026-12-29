@@ -121,6 +121,7 @@
       <header class="vh">
         <div class="vh-t"><h1>Video</h1><button type="button" class="scope-pill" data-scope-pill aria-haspopup="menu"></button></div>
         <div class="actions">
+          <button class="ghost" id="lib-thumbs" type="button" hidden title="Tạo ảnh bìa cho các video chưa lên lịch, chưa đăng và chưa có ảnh"></button>
           <button class="ghost" id="lib-reels" type="button" hidden><span data-ic="shield"></span>Kiểm tra chuẩn Reels</button>
           <button class="ghost" id="lib-check" type="button" hidden title="Hỏi Facebook từng bài đã hẹn: đã đăng, bị lỗi hay đã bị xoá. Tốn khoảng 1 lượt gọi mỗi bài."><span data-ic="refresh"></span>Kiểm tra trạng thái</button>
           <button class="ghost" id="lib-tools" type="button" aria-haspopup="menu">Công cụ<span data-ic="down"></span></button>
@@ -151,6 +152,7 @@
         <button class="ghost" id="selbar-none" type="button">Bỏ chọn</button>
         <button class="ghost btn-bad" id="selbar-del" type="button" hidden title="Chuyển cả thư mục của các video đã chọn vào Thùng rác">Xoá</button>
         <button class="ghost btn-bad" id="selbar-cancel" type="button" hidden title="Xoá bài hẹn trên Facebook, đưa video về Chưa lên lịch">Huỷ lịch</button>
+        <button class="ghost" id="selbar-thumb" type="button" hidden title="App tự chọn khung hình đẹp và in chữ">Ảnh bìa</button>
         <button class="ghost" id="selbar-rebook" type="button" hidden title="Gỡ lịch cũ trong app để hẹn lại, không xoá gì trên Facebook">Hẹn lại</button>
         <button class="primary" id="selbar-go" type="button">Lên lịch</button>
       </div>
@@ -432,6 +434,36 @@
       <button class="primary" id="ed-save" type="button">Lưu</button>
     </div>
   </form>
+</dialog>
+
+<!-- Ảnh bìa -->
+<dialog id="th-dlg" class="modal" aria-labelledby="th-title">
+  <div class="dlg">
+    <div class="dlg-head"><div><h2 id="th-title">Ảnh bìa</h2><p class="hint" id="th-name"></p></div><button class="icon-btn" data-close type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body th-body">
+      <div class="th-view" id="th-view"><img id="th-img" alt="Xem trước ảnh bìa" hidden><div class="th-wait" id="th-wait"><span class="spin" aria-hidden="true"></span><span id="th-wait-t"></span></div></div>
+      <div class="th-form">
+        <div class="th-lines">
+          <label>Dòng trên <input type="text" id="th-l0" maxlength="44" autocomplete="off"></label>
+          <label>Dòng dưới <input type="text" id="th-l1" maxlength="44" autocomplete="off"></label>
+        </div>
+        <div class="actions"><button class="ghost sm" id="th-ai" type="button"><span data-ic="spark"></span>Nhờ Claude viết chữ</button><small id="th-ai-note"></small></div>
+        <div class="th-opts" id="th-opts" hidden></div>
+        <div class="th-set"><span>Tô màu</span><div class="seg" id="th-hl" role="group" aria-label="Dòng tô màu"><button type="button" data-v="0">Dòng trên</button><button type="button" data-v="1">Dòng dưới</button><button type="button" data-v="-1">Không</button></div></div>
+        <div class="th-set"><span>Kiểu chữ</span><div class="seg" id="th-style" role="group" aria-label="Kiểu chữ"></div></div>
+        <div class="th-set"><span>Đặt chữ</span><div class="seg" id="th-zone" role="group" aria-label="Chỗ đặt chữ"><button type="button" data-v="">Tự chọn</button><button type="button" data-v="top">Ở trên</button><button type="button" data-v="bottom">Ở dưới</button></div></div>
+        <div class="th-set col"><span>Khung hình</span>
+          <div class="th-frames" id="th-frames"></div>
+          <label class="th-time">Hoặc kéo tới đúng giây <input type="range" id="th-t" min="0" step="0.1" aria-label="Giây lấy khung hình"><output id="th-t-out"></output></label>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="ghost btn-bad" id="th-del" type="button" hidden>Xoá ảnh bìa</button><span class="grow"></span>
+      <button class="ghost" id="th-folder" type="button"><span data-ic="folder"></span>Mở thư mục</button>
+      <button class="primary" id="th-save" type="button">Lưu ảnh bìa</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Video đã xoá -->

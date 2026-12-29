@@ -39,7 +39,7 @@ BRAKE_PCT = 85                # Facebook báo đã dùng từ mức này: tự d
 BRAKE_MINUTES = 10            # dừng bao lâu khi chạm BRAKE_PCT (sau đó thử lại một lượt để đọc lại mức dùng)
 TRIP_MINUTES = 60             # dừng bao lâu khi Facebook đã báo giới hạn lượt gọi mà không nói thời gian
 MAX_SLEEP = 30                # giây: giãn nhịp lâu hơn mức này thì báo dừng thay vì ngủ
-COSTS = {"schedule": 3, "cancel": 1, "retime": 1, "check": 1, "comment": 2}   # lượt gọi ước tính cho một video
+COSTS = {"schedule": 3, "cancel": 1, "retime": 1, "check": 1, "comment": 2, "cover": 1}   # lượt gọi ước tính cho một video
 
 CLASSES = ("user", "comment", "poll")
 

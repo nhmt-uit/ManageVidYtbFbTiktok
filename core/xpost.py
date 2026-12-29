@@ -19,6 +19,10 @@ STATUSES = ("todo", "scheduled", "posted")
 DONE = ("scheduled", "posted")   # đã hẹn trên nền tảng = file đã tải lên, coi như xong (không cần giữ file trong máy)
 URL_MAX = 300
 YT_TITLE_MAX = 100
+COMBO_TAGS = 3          # "Tiêu đề + hashtag": tối đa 3 hashtag, chật quá thì còn 2
+TAG_MAX = 30            # hashtag dài hơn thì không đưa vào ô tiêu đề (vẫn còn trong cả bài)
+VI = re.compile(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.I)
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")   # chữ Trung, Nhật, Hàn
 REMIND_AFTER_DAYS = 2   # FB đã đăng quá số ngày này mà còn thiếu nơi khác thì nhắc
 
 
@@ -108,14 +112,47 @@ def blocked_reason(folder: Path) -> str:
 
 
 # ---------- Nội dung để copy ----------
+def text_len(s: str) -> int:
+    """Độ dài kiểu ô nhập của trang web (UTF-16): biểu tượng cảm xúc tính 2."""
+    return len(s.encode("utf-16-le")) // 2
+
+
+def shorten(title: str, limit: int) -> str:
+    """Rút tiêu đề còn tối đa `limit` ký tự: ưu tiên dừng ở hết câu, rồi hết vế, cuối cùng mới cắt giữa chừng và thêm "…"."""
+    if text_len(title) <= limit:
+        return title
+    for marks, least in ((r"[.!?…。！？](?=\s|$)", 0.4), (r"[,;:，；：](?=\s)|\s[-–|｜]\s", 0.55)):
+        ends = [m.start() + (1 if m.group()[0] in "!?…！？" else 0) for m in re.finditer(marks, title)]
+        ends = [e for e in ends if limit * least <= text_len(title[:e]) <= limit]
+        if ends:
+            return title[:ends[-1]].rstrip(" ,;:-–|｜")
+    out = title
+    while text_len(out) > limit - 1:
+        out = out[:-1]
+    if " " in out and not title[len(out):].startswith(" "):   # đừng cắt ngang một từ (chữ Trung không có dấu cách thì cắt theo chữ)
+        cut = out.rsplit(" ", 1)[0]
+        if len(cut) >= len(out) * 0.6:
+            out = cut
+    return out.rstrip(" ,;:.-–|｜") + "…"
+
+
+def combo_line(title: str, tags: list[str]) -> str:
+    """Tiêu đề + 2 đến 3 hashtag, gọn trong YT_TITLE_MAX ký tự để dán thẳng vào ô tiêu đề."""
+    tags = [t for t in tags if len(t) <= TAG_MAX][:COMBO_TAGS]
+    for n in range(len(tags), min(len(tags), 2) - 1, -1):
+        line = " ".join([x for x in [title, *tags[:n]] if x])
+        if text_len(line) <= YT_TITLE_MAX:
+            return line
+    tail = " ".join(tags[:2])
+    return f"{shorten(title, YT_TITLE_MAX - text_len(tail) - 1)} {tail}" if tail else shorten(title, YT_TITLE_MAX)
+
+
 def texts(folder: Path) -> dict:
     """Tiêu đề (title.txt, không có thì dòng đầu của nội dung đăng; bỏ hashtag), hashtag (tên kênh đứng đầu), cả nội dung,
-    và "combo" = tiêu đề + hashtag trên một dòng để chép một lần."""
+    và "combo" = tiêu đề + 2 đến 3 hashtag trên một dòng, tối đa YT_TITLE_MAX ký tự, để dán vào ô tiêu đề."""
     from . import library
     caption = library.build_caption(folder)
-    tags = list(dict.fromkeys(library.HASHTAG_RE.findall(caption)))
-    if not tags:
-        tags = [t.strip() for t in library._read(folder / "hashtags.txt").splitlines() if t.strip().startswith("#")]
+    tags = list(dict.fromkeys(library.HASHTAG_RE.findall(caption))) or library.file_tags(folder)
     ch = pages.channel_tag(library.page_of_video(folder))
     if ch:
         tags = [ch] + [t for t in tags if t.lower() != ch.lower()]
@@ -124,15 +161,12 @@ def texts(folder: Path) -> dict:
     def clean(line: str) -> str:
         return re.sub(r"\s+", " ", library.HASHTAG_RE.sub("", line)).strip()
     title = clean(library._read(folder / "title.txt"))
-    if not title:
-        for line in caption.splitlines():
-            title = clean(line)
-            if title:
-                break
-    hashtags = " ".join(tags)
-    combo = " ".join(x for x in (title, hashtags) if x)
-    return {"title": title, "title_len": len(title), "title_max": YT_TITLE_MAX, "hashtags": hashtags, "caption": caption,
-            "combo": combo, "combo_len": len(combo)}
+    first = next((x for x in map(clean, caption.splitlines()) if x), "")
+    # Video nước ngoài tải về: title.txt là chữ Trung, còn bài đã viết lại tiếng Việt thì dòng đầu của bài mới là tiêu đề
+    if not title or (CJK.search(title) and VI.search(first) and not CJK.search(first)):
+        title = first
+    combo = combo_line(title, tags)
+    return {"title": title, "hashtags": " ".join(tags), "caption": caption, "combo": combo, "combo_len": text_len(combo), "combo_max": YT_TITLE_MAX}
 
 
 # ---------- Nhắc khi còn thiếu ----------
