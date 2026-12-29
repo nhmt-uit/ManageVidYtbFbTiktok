@@ -209,6 +209,7 @@ function setScope(id) {
   app.scope = id;
   rememberPage("lib-scope", id);
   lib.selected.clear();
+  lib.hold.clear();
   lib.status = lib.edit = "all";   // Page mới thì xem từ đầu, không giữ bộ lọc của Page cũ (goPage đặt lại sau nếu cần)
   $("#lib-q").value = "";
   $("#lib-channel").value = "__all";
@@ -226,6 +227,7 @@ function pickScope(id) {
 // Mở một màn hình cho đúng một Page (từ Tổng quan, Cài đặt...)
 function goPage(id, view, opt = {}) {
   if (!setScope(id)) return;
+  lib.hold.clear();
   if (opt.status) { lib.status = opt.status; lib.edit = "all"; $("#lib-q").value = ""; }
   if (opt.edit) { lib.edit = opt.edit; lib.status = "all"; $("#lib-q").value = ""; }
   showView(view, opt.sub);
@@ -467,7 +469,8 @@ $("#dl-cancel").addEventListener("click", () => {
 });
 
 /* ---------- Video ---------- */
-const lib = { videos: [], loaded: false, selected: new Set(), status: "all", edit: "all", reelcheck: { available: true, enabled: true }, removed: [] };
+const lib = { videos: [], loaded: false, selected: new Set(), status: "all", edit: "all", reelcheck: { available: true, enabled: true }, removed: [], hold: new Set() };
+// lib.hold: video vừa đổi trạng thái bằng nhãn nền tảng, giữ lại ở tab đang xem để còn bấm tiếp (đổi tab hoặc đổi Page thì thôi)
 // Video đã kiểm tra mà không đạt yêu cầu Reels: không chọn được, app cũng bỏ qua khi hẹn giờ
 function isBadReel(v) { return !v.scheduled && !!v.reel_check && v.reel_check.state === "error"; }
 // Loại thao tác hàng loạt áp dụng được cho video: new = lên lịch, cancel = huỷ lịch (đã hẹn, chưa đăng), rebook = hẹn lại (lỗi / không thấy), "" = không chọn được
@@ -525,14 +528,68 @@ function fbShort(v) {
 function xpostHtml(v) {
   const req = v.xpost_required || [];
   if (!req.length) return "";
-  const chip = (tag, p, st, text) => `<${tag} class="xp-st xp-${st}"${tag === "button" ? ` type="button" data-act="xp" data-p="${esc(p)}" aria-haspopup="menu"` : ""} title="${XP_LABEL[p]}: ${esc(text)}" aria-label="${XP_LABEL[p]}: ${esc(text)}">${ic(p)}${ic(XP_IC[st] || "plus", "s")}</${tag}>`;
-  return `<div class="xp">${v.scheduled ? chip("span", "facebook", fbShort(v)[1], fbShort(v)[0]) : ""}${req.map((p) => {
-    const st = ((v.xpost && v.xpost[p]) || {}).status || "todo";
-    return chip("button", p, st, XP_ST[st] || st);
+  const own = v.scheduled ? fbShort(v) : null;   // Facebook hẹn qua app: chỉ để xem, trạng thái do lịch lo
+  const fb = own ? `<span class="xp-st xp-${own[1]}" title="Facebook: ${esc(own[0])}" aria-label="Facebook: ${esc(own[0])}">${ic("facebook")}${ic(XP_IC[own[1]], "s")}</span>` : "";
+  return `<div class="xp">${fb}${req.map((p) => {
+    const f = xpostFace(v, p);
+    return `<button class="${f.cls}" type="button" data-act="xp" data-p="${esc(p)}" title="${esc(f.tip)}" aria-label="${esc(f.tip)}">${f.html}</button>`;
   }).join("")}</div>`;
 }
+const XP_NEXT = { todo: "scheduled", scheduled: "posted", posted: "todo" };
+const XP_DBL = 380;   // mili giây: bấm lần hai trong khoảng này là bấm đôi
+let xpTap = null;     // lần bấm đang chờ xem có phải bấm đôi không: {rel, p, to, timer}
+function xpostOf(v, p) { return (v.xpost && v.xpost[p]) || { status: "todo", url: "" }; }
+// Hình và lời nhắc của nhãn một nền tảng ở trạng thái st
+function xpostFace(v, p, st = xpostOf(v, p).status) {
+  const tip = st === "posted" && xpostOf(v, p).url ? "Bấm để chọn hoặc mở bài" : `Bấm để đổi sang ${XP_ST[XP_NEXT[st]]}, bấm đôi để chọn`;
+  return { cls: "xp-st xp-" + st, tip: `${XP_LABEL[p]}: ${XP_ST[st]}. ${tip}`, html: ic(p) + ic(XP_IC[st], "s") };
+}
+function xpostPaint(b, v, p, st) {
+  const f = xpostFace(v, p, st);
+  b.className = f.cls;
+  b.innerHTML = f.html;
+  b.setAttribute("aria-label", f.tip);
+  b.removeAttribute("title");
+  b.dataset.tip = f.tip;
+}
+function xpostChip(rel, p) {
+  const card = $$("#lib-grid .card").find((c) => c.dataset.rel === rel);
+  return card ? $(`[data-act="xp"][data-p="${p}"]`, card) : null;
+}
+function xpostTapSave() {
+  const t = xpTap;
+  if (!t) return;
+  clearTimeout(t.timer);
+  xpTap = null;
+  lib.hold.add(t.rel);
+  xpostSet(t.rel, t.p, t.to, undefined, true);
+}
+// Bấm một cái: Chưa đăng → Đã hẹn → Đã đăng → Chưa đăng. Bấm đôi: mở bảng chọn.
+// Nhãn đổi hình ngay, còn ghi vào máy thì đợi hết XP_DBL để chắc không phải bấm đôi.
+function xpostTap(v, b) {
+  const p = b.dataset.p, x = xpostOf(v, p);
+  if (b.getAttribute("aria-expanded") === "true") { closeMenu(); return; }
+  if (xpTap && xpTap.rel === v.rel && xpTap.p === p) {
+    clearTimeout(xpTap.timer);
+    xpTap = null;
+    xpostPaint(b, v, p);
+    xpostMenu(b, v, p);
+    return;
+  }
+  xpostTapSave();   // bấm sang nhãn khác thì ghi luôn nhãn trước
+  if (x.status === "posted" && x.url) { xpostMenu(b, v, p); return; }   // về "Chưa đăng" là mất link đã lưu, nên để bạn tự chọn
+  const to = XP_NEXT[x.status];
+  xpostPaint(b, v, p, to);
+  xpTap = { rel: v.rel, p, to, timer: setTimeout(xpostTapSave, XP_DBL) };
+}
+$("#lib-grid").addEventListener("pointerdown", (e) => {
+  const b = e.target.closest('[data-act="xp"]'), card = b && b.closest(".card");
+  if (!card || !xpTap || xpTap.rel !== card.dataset.rel || xpTap.p !== b.dataset.p) return;
+  clearTimeout(xpTap.timer);   // đang nhấn xuống lần hai: đừng ghi giữa chừng
+  xpTap.timer = setTimeout(xpostTapSave, 900);
+});
 function xpostMenu(anchor, v, p) {
-  const x = (v.xpost && v.xpost[p]) || { status: "todo", url: "" }, link = safeXpLink(x.url);
+  const x = xpostOf(v, p), link = safeXpLink(x.url);
   openMenu(anchor, [
     { head: `Bài này trên ${XP_LABEL[p]}` + (x.at ? `, đổi lúc ${x.at.replace("T", " ").slice(0, 16)}` : "") },
     ...["posted", "scheduled", "todo"].map((s) => ({ label: XP_ST[s], icon: XP_IC[s], on: x.status === s, run: () => xpostSet(v.rel, p, s) })),
@@ -545,14 +602,19 @@ function xpostMenu(anchor, v, p) {
     { label: "Copy tiêu đề + hashtag", icon: "copy", run: () => xpostCopy(v.rel, "combo") },
   ]);
 }
-async function xpostSet(rel, platform, status, url) {
+async function xpostSet(rel, platform, status, url, say = false) {
   const v = byRel(rel);
   if (!v) return;
+  const before = v.xpost, focused = document.activeElement && document.activeElement === xpostChip(rel, platform);
+  v.xpost = { ...before, [platform]: { ...xpostOf(v, platform), status } };   // bấm tiếp ngay thì tính từ trạng thái mới
   try {
     const r = await api("/api/xpost", "POST", url === undefined ? { rel, platform, status } : { rel, platform, status, url });
     v.xpost = r.xpost;
-    refreshCard(rel);
-  } catch (e) { toastBad(e.message); }
+    if (say) toast(`${XP_LABEL[platform]}: ${XP_ST[status]}.`, 1800);
+  } catch (e) { v.xpost = before; toastBad(e.message); }
+  refreshCard(rel);
+  const b = focused && xpostChip(rel, platform);
+  if (b) b.focus({ preventScroll: true });
 }
 async function xpostAll(rel) {
   const v = byRel(rel);
@@ -652,8 +714,7 @@ function channelVideos(anyEdit = false) {
 }
 
 function filteredVideos() {
-  if (lib.status === "xmissing") return channelVideos().filter(xpostPartial);
-  return channelVideos().filter((v) => lib.status === "all" || videoGroup(v) === lib.status);
+  return channelVideos().filter((v) => lib.status === "all" || lib.hold.has(v.rel) || (lib.status === "xmissing" ? xpostPartial(v) : videoGroup(v) === lib.status));
 }
 
 // Số video của từng nhóm (theo bộ lọc đang chọn) hiện ngay trên tab
@@ -1190,7 +1251,7 @@ function playCard(card) {
 const CARD_ACTS = {
   play: (v, b) => playCard(b.closest(".card")),
   menu: (v, b) => videoMenu(b, v),
-  xp: (v, b) => xpostMenu(b, v, b.dataset.p),
+  xp: xpostTap,
   xpall: (v) => xpostAll(v.rel),
   combo: (v) => xpostCopy(v.rel, "combo"),
   caption: (v) => xpostCopy(v.rel, "caption"),
@@ -1212,6 +1273,7 @@ $("#lib-status").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-st]");
   if (!b) return;
   lib.status = b.dataset.st;
+  lib.hold.clear();
   selMsg("");
   renderLibrary();
 });

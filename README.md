@@ -73,7 +73,7 @@ Thanh bên trái gồm hai phần: các mục chính ở trên (**Tổng quan, T
 Lọc bằng Page (thanh bên), tab trạng thái (Tất cả, Chưa lên lịch, Chờ đăng, Đã đăng, Lỗi / quá giờ, Đăng chưa đủ), ô thư mục, ô tình trạng chỉnh sửa và ô tìm theo tên. Đổi sang Fanpage khác thì mọi bộ lọc trở về mặc định.
 
 - Mỗi thẻ có **một nút chính theo tình trạng** (Lên lịch, Đổi giờ, Hẹn lại, Xem bài, Đã đăng đủ...), hai nút copy **Tiêu đề** và **Cả bài**, nút ảnh bìa (chấm vàng = chưa có), nút mở thư mục, và nút **⋯** chứa mọi việc còn lại (sửa nội dung, chỉnh sửa video, huỷ lịch, comment ngay, xoá...).
-- Hàng nhãn Facebook, YouTube, TikTok, Instagram cho biết video đã đăng ở đâu; bấm vào nhãn để đánh dấu hoặc dán link bài.
+- Hàng nhãn Facebook, YouTube, TikTok, Instagram cho biết video đã đăng ở đâu; bấm một cái để đổi trạng thái, bấm đôi để chọn hoặc dán link bài.
 - Nút **Công cụ** ở góc trên: Kiểm tra trạng thái, Kiểm tra chuẩn Reels, Tạo ảnh bìa, Đọc lại thư mục, Video đã xoá.
 - Làm hàng loạt (lên lịch, huỷ lịch, hẹn lại) thì các video được chọn phải cùng một Page.
 
@@ -86,7 +86,7 @@ Mỗi video chưa đăng có thể có một ảnh bìa `thumb.jpg` nằm cạnh
 - **Chữ** do Claude viết theo tiêu đề và nội dung bài (chỉ gửi chữ, 20 video mỗi lần hỏi). Không có Claude Code thì rút từ tiêu đề tiếng Việt; tiêu đề chưa dịch thì ảnh không có chữ.
 - **Sửa một ảnh:** bấm biểu tượng ảnh trên thẻ: đổi chữ, nhờ Claude viết 5 câu khác, đổi màu, chỗ đặt chữ, khung hình (hoặc kéo tới đúng giây), xem trước ngay. Cách làm lưu ở `thumb.json`.
 - Duyệt bản chỉnh sửa mới thì ảnh cũ bị coi là chưa đúng và lần tạo hàng loạt sau sẽ làm lại, giữ nguyên chữ bạn đã sửa tay.
-- **Khi hẹn giờ qua app**, app gắn luôn ảnh bìa vào bài (thêm 1 lượt gọi Facebook mỗi video). Phần này **chưa kiểm chứng với Facebook thật**: nếu Facebook từ chối thì bài vẫn hẹn bình thường, Nhật ký báo để bạn gắn tay trong Meta Business Suite.
+- **Khi hẹn giờ qua app**, app gắn luôn ảnh bìa vào bài (thêm 1 lượt gọi Facebook mỗi video). Đã thử với Facebook thật 2026-12-29: bài đang hẹn nhận ảnh và chọn làm ảnh chính. Nếu Facebook từ chối thì bài vẫn hẹn bình thường, Nhật ký báo để bạn gắn tay trong Meta Business Suite.
 - YouTube: tải `thumb.jpg` trong YouTube Studio **trên máy tính** (Nội dung > chọn video hoặc Shorts > Hình thu nhỏ). App điện thoại chỉ cho Shorts chọn khung hình, không tải ảnh lên được.
 - Lần đầu dùng, app tự biên dịch `tools/anh_bia.swift` (vài giây, cần Xcode Command Line Tools: `xcode-select --install`).
 
@@ -110,7 +110,7 @@ Mỗi Page có múi giờ riêng (mặc định Asia/Ho_Chi_Minh). Khung giờ �
 YouTube và TikTok khoá video đăng qua API ở chế độ riêng tư cho tới khi app qua kiểm duyệt của họ, nên app không tự đăng hai nền tảng này mà giúp bạn đăng tay không sót:
 
 - Bật ở Cài đặt > Fanpage, bấm vào tên Page, khung "Nơi đăng ngoài lịch Facebook": bật YouTube Shorts, TikTok (từng Page).
-- Mục Video: mỗi video đã hẹn của Page đó có 3 ô Facebook / YouTube / TikTok. Ô Facebook tự cập nhật; bấm ô YouTube hoặc TikTok để đổi Chưa đăng → Đã hẹn → Đã đăng (khi đánh dấu Đã đăng có thể dán link bài). Trạng thái lưu ở `xpost.json` trong thư mục video.
+- Mục Video: mỗi video đã hẹn của Page đó có 3 ô Facebook / YouTube / TikTok. Ô Facebook tự cập nhật; **bấm một cái** vào ô YouTube hoặc TikTok để đổi Chưa đăng → Đã hẹn → Đã đăng (bấm nữa thì về Chưa đăng), **bấm đôi** để mở bảng chọn (đặt thẳng trạng thái, lưu hoặc mở link bài). Bài đã lưu link thì bấm một cái cũng mở bảng, để không lỡ tay mất link. Trạng thái lưu ở `xpost.json` trong thư mục video.
 - Hai nút copy nằm ngay trên thẻ video. **Tiêu đề**: tiêu đề + 2 đến 3 hashtag (tên kênh đứng đầu), luôn gọn trong 100 ký tự để dán thẳng vào ô tiêu đề YouTube; tiêu đề dài quá thì dừng ở hết câu hoặc hết vế. Video nước ngoài có tiêu đề gốc chữ Trung mà bài đã viết tiếng Việt thì lấy dòng đầu tiếng Việt. **Cả bài**: toàn bộ nội dung đăng, không cắt.
 - Bộ lọc "Đăng chưa đủ": video đã lên ít nhất một nơi mà còn nơi khác chưa hẹn hoặc chưa đăng.
 - Page đăng tay cả Facebook: bật "Facebook, đăng tay" (và Instagram) ở cùng chỗ đó. Video đã đánh dấu Facebook thì không hẹn giờ qua app nữa; nút "Đã đăng đủ" đánh dấu mọi nơi một lần.

@@ -157,7 +157,7 @@ def schedule_page_video(page_id: str, token: str, video: Path, title: str, capti
 
 def attach_cover(video_id: str, token: str, image: Path) -> None:
     """Gắn ảnh bìa cho bài vừa hẹn: POST /{video_id}/thumbnails, is_preferred (cách Meta hướng dẫn cho ảnh bìa Reel).
-    Tài liệu không nói rõ với bài đang hẹn giờ nên nơi gọi phải coi lỗi ở đây là chuyện nhỏ: bài đã hẹn xong rồi."""
+    Bài đang hẹn giờ cũng nhận (đã thử thật 2026-12-29). Nơi gọi coi lỗi ở đây là chuyện nhỏ: bài đã hẹn xong rồi."""
     with open(image, "rb") as f:
         r = fbgate.request("post", f"{config.graph_url()}/{video_id}/thumbnails", weight=fbgate.COSTS["cover"],
                            data={"is_preferred": "true", "access_token": token}, files={"source": ("thumb.jpg", f, "image/jpeg")}, timeout=120)
