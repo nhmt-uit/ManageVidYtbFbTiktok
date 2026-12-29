@@ -339,7 +339,6 @@ def _flatten(entries):
 
 
 SOURCE_NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "rednote": "Rednote", "bilibili": "Bilibili"}
-MP3_KBPS = "320"      # chất lượng MP3 khi chỉ tải âm thanh
 MAX_FAIL_STREAK = 10   # từng này video liên tiếp lỗi thì dừng, tránh chạy mãi khi YouTube đang chặn
 RN_FAIL_STREAK = 3     # Rednote đòi đăng nhập/xác minh thì dừng sớm: cứ mở tiếp là dễ bị khóa tài khoản
 RN_OPEN_GAP = (1.0, 2.5)   # nghỉ (giây) giữa hai lần mở trang bài Rednote khi gom danh sách
@@ -402,7 +401,7 @@ def save_rednote_images(job, opts: dict, url: str, note_id: str, channel_dir: Pa
         html = _read_limited(resp, 8 * 1024 * 1024).decode("utf-8", "replace")
         note = parse_rednote_note(html, note_id)
         if note is None:
-            raise RuntimeError("Không đọc được bài này (Rednote có thể đòi đăng nhập hoặc xác minh, hoặc đã xóa bài). Đăng nhập Rednote trên trình duyệt đã đặt ở Cài đặt > Chung và thử lại.")
+            raise RuntimeError("Không đọc được bài này (Rednote có thể đòi đăng nhập hoặc xác minh, hoặc đã xóa bài). Đăng nhập Rednote trên trình duyệt đã đặt ở Cài đặt > Tải video và thử lại.")
         if note.get("type") == "video" or note.get("video"):   # bài video có imageList nhưng đó chỉ là ảnh bìa
             raise _WrongType("bài video")
         urls = rednote_image_urls(note)
@@ -482,7 +481,7 @@ def bili_login_note() -> str:
     if "SESSDATA" in names:
         return ""
     return (f"cookie \"{src}\" không có phiên đăng nhập Bilibili. Mở bilibili.com trong trình duyệt đó và đăng nhập; "
-            "nếu đã đăng nhập ở profile khác của Chrome thì ghi dạng chrome:Profile 1 ở Cài đặt > Chung.")
+            "nếu đã đăng nhập ở profile khác của Chrome thì ghi dạng chrome:Profile 1 ở Cài đặt > Tải video.")
 
 
 def bili_blocked(msg: str) -> bool:
@@ -510,49 +509,31 @@ def _explain(platform: str, msg: str) -> str:
     if platform == "tiktok" and "requested format is not available" in low:
         return "TikTok chỉ trả bản có logo cho video này (không có bản gốc không logo). Đã bỏ qua để không lẫn logo vào video."
     if platform == "rednote" and rednote_needs_login(msg):
-        return ("Rednote đòi đăng nhập hoặc xác minh. Đăng nhập Rednote trên trình duyệt đã đặt ở Cài đặt > Chung (ô Rednote: cookie), "
+        return ("Rednote đòi đăng nhập hoặc xác minh. Đăng nhập Rednote trên trình duyệt đã đặt ở Cài đặt > Tải video (ô Cookie Rednote), "
                 "mở thử bài đó trong trình duyệt rồi tải lại. Chi tiết: " + msg[:160])
     if platform == "rednote" and any(k in low for k in ("initial state", "403", "unable to extract")):
         return ("Rednote không trả nội dung bài (thường do mở quá nhiều bài liên tiếp, nhất là khi chưa đặt cookie đăng nhập; "
-                "cũng có thể bài cần đăng nhập hoặc đã bị xoá). Đợi một lúc rồi tải lại, nên đặt cookie Rednote ở Cài đặt > Chung. Chi tiết: " + msg[:160])
+                "cũng có thể bài cần đăng nhập hoặc đã bị xoá). Đợi một lúc rồi tải lại, nên đặt cookie Rednote ở Cài đặt > Tải video. Chi tiết: " + msg[:160])
     if platform == "bilibili" and bili_blocked(msg):
         note = bili_login_note()
         if note:
             return "Bilibili chặn đọc (lỗi 412/352) vì chưa đăng nhập: " + note + " Chi tiết: " + msg[:160]
-        return "Bilibili tạm chặn (chống bot, lỗi 412/352), hay gặp khi đọc danh sách kênh mà chưa đăng nhập. Đặt cookie đăng nhập Bilibili ở Cài đặt > Chung, đợi vài phút rồi tải lại. Chi tiết: " + msg[:160]
+        return "Bilibili tạm chặn (chống bot, lỗi 412/352), hay gặp khi đọc danh sách kênh mà chưa đăng nhập. Đặt cookie đăng nhập Bilibili ở Cài đặt > Tải video, đợi vài phút rồi tải lại. Chi tiết: " + msg[:160]
     if platform == "bilibili" and ("geo" in low or "may be deleted" in low):
         return "Bilibili không cho tải video này (bị giới hạn theo vùng, cần quyền thành viên, hoặc đã bị xoá). Mở thử trong trình duyệt đã đăng nhập. Chi tiết: " + msg[:160]
     return msg
 
 
-def _audio_ids(page_id: str) -> set:
-    """ID các video đã có file audio.mp3 trong thư mục của chính Page này."""
-    root = config.output_dir()
-    ids = set()
-    if not root.exists():
-        return ids
-    for ch in root.iterdir():
-        if not ch.is_dir() or library.owner_of(ch) != page_id:
-            continue
-        for d in ch.iterdir():
-            if d.is_dir() and (d / "audio.mp3").exists():
-                vid = library.yt_id(d)
-                if vid:
-                    ids.add(vid)
-    return ids
-
-
-def run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page_id: str = "", fmt: str = "video", content: str = "all", txt_paths=(), redownload_removed: bool = False) -> str:
+def run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page_id: str = "", content: str = "all", txt_paths=(), redownload_removed: bool = False) -> str:
     """txt_paths: các file .txt người dùng đã chọn; link nào xong (đã tải, đã có, bài không có gì để tải) thì xoá khỏi các file đó."""
     book = linkfile.LinkBook([txt_paths] if isinstance(txt_paths, str) else txt_paths)
     try:
-        return _run(job, url, folder_name, kind, limit, note, page_id, fmt, content, book, redownload_removed)
+        return _run(job, url, folder_name, kind, limit, note, page_id, content, book, redownload_removed)
     finally:
         book.report(job)   # danh sách link lỗi luôn được báo, kể cả khi dừng giữa chừng
 
 
-def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page_id: str, fmt: str, content: str, book, redownload_removed: bool = False) -> str:
-    audio = fmt == "audio"   # chỉ tải âm thanh (MP3) thay vì video
+def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page_id: str, content: str, book, redownload_removed: bool = False) -> str:
     if content not in CONTENT_CHOICES:
         content = "all"   # chỉ áp dụng cho Rednote (bài có thể là video hoặc ảnh); YouTube và TikTok bỏ qua lựa chọn này
     urls = parse_urls(url)
@@ -567,9 +548,9 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
     if any(platform_of(u) == "tiktok" for u in urls) and importlib.util.find_spec("curl_cffi") is None:
         job.log("Lưu ý: TikTok cần thư viện curl-cffi để tải ổn định. Cài bằng: pip install \"yt-dlp[default,curl-cffi]\" rồi chạy lại ./service.sh restart.")
     if any(platform_of(u) == "rednote" for u in urls) and not (config.get("REDNOTE_COOKIES_BROWSER") or "").strip():
-        job.log("Lưu ý: chưa đặt cookie đăng nhập cho Rednote (Cài đặt > Chung). Bài nào Rednote đòi đăng nhập sẽ bị lỗi.")
+        job.log("Lưu ý: chưa đặt cookie đăng nhập cho Rednote (Cài đặt > Tải video). Bài nào Rednote đòi đăng nhập sẽ bị lỗi.")
     if any(platform_of(u) == "bilibili" for u in urls) and not (config.get("BILIBILI_COOKIES_BROWSER") or "").strip():
-        job.log("Lưu ý: chưa đặt cookie đăng nhập Bilibili (Cài đặt > Chung), video nào Bilibili chỉ cho thành viên xem bản nét thì sẽ bị tải bản thấp hơn hoặc lỗi.")
+        job.log("Lưu ý: chưa đặt cookie đăng nhập Bilibili (Cài đặt > Tải video), video nào Bilibili chỉ cho thành viên xem bản nét thì sẽ bị tải bản thấp hơn hoặc lỗi.")
     if any(platform_of(u) == "bilibili" for u in urls):
         note = bili_login_note()
         if note:
@@ -582,11 +563,7 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
         for vid, dirs in library.id_index().items()
     }
     have = {vid: dirs for vid, dirs in have.items() if dirs}
-    video_dirs = have   # ID -> thư mục video.mp4 của Page (MP3 của video đã tải sẽ vào đúng thư mục này)
-    if audio:   # với MP3, "đã có" nghĩa là đã có file audio.mp3 (không phụ thuộc video.mp4)
-        have = {vid: [] for vid in _audio_ids(page_id)}
-    what = "MP3" if audio else "video"
-    img_have = set() if audio else _image_ids(page_id)   # bài ảnh Rednote đã lưu
+    img_have = _image_ids(page_id)   # bài ảnh Rednote đã lưu
     gone = {} if redownload_removed else removed.ids()   # video đã tải rồi xoá (thư mục không còn): mặc định không tải lại
     n_gone = 0
 
@@ -626,7 +603,7 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
         book.mark_done(src)
 
     def login_halt() -> None:
-        stop_now("Dừng ngay vì Rednote đòi đăng nhập hoặc xác minh. Mở Rednote trong trình duyệt đã đặt ở Cài đặt > Chung, đăng nhập (và làm xác minh nếu có), đợi một lúc rồi tải lại; các link chưa xong vẫn giữ trong file.")
+        stop_now("Dừng ngay vì Rednote đòi đăng nhập hoặc xác minh. Mở Rednote trong trình duyệt đã đặt ở Cài đặt > Tải video, đăng nhập (và làm xác minh nếu có), đợi một lúc rồi tải lại; các link chưa xong vẫn giữ trong file.")
 
     def take_url(u0: str) -> list:
         """Mở một đường dẫn và trả về các video MỚI trong đó: [(nền tảng, thông tin video)]. Link một video đã tải rồi thì bỏ qua ngay, không mở trang."""
@@ -781,9 +758,9 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
     # "Số video" là số video MỚI cần tải: video đã có không được tính vào số này
     target = (limit if pending else min(limit, len(fresh))) if limit > 0 else len(fresh)
     job.log(
-        f"Đã xem {len(fresh) + skipped} video, trong đó {skipped} video đã có {what} (bỏ qua), {len(fresh)} video mới"
+        f"Đã xem {len(fresh) + skipped} video, trong đó {skipped} video đã có (bỏ qua), {len(fresh)} video mới"
         + (f"; còn {len(pending)} link chưa mở (mở tiếp khi cần). " if pending else ". ")
-        + (f"Sẽ tải {target} {what} mới." if target else f"Không có video mới để tải {what}.")
+        + (f"Sẽ tải {target} video mới." if target else "Không có video mới để tải.")
         + f" Lưu vào: {channel_dir}"
     )
     job.set_progress(0, target)
@@ -819,10 +796,6 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
         created_dir = None
         try:
             if entry.get("_images"):   # bài Rednote chỉ có ảnh
-                if audio:
-                    skipped += 1
-                    job.log(f"Bỏ qua (bài chỉ có ảnh, không có âm thanh): {video_url}")
-                    continue
                 try:
                     folder, n_img, _created = save_rednote_images(job, _opts({}, platform), video_url, vid, channel_dir)
                 except _WrongType:
@@ -856,12 +829,8 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
                     info = ydl.extract_info(video_url, download=False)
 
             date = info.get("upload_date") or ("00000000" if platform == "youtube" else datetime.now().strftime("%Y%m%d"))   # Rednote không trả ngày đăng: dùng ngày tải
-            existing = video_dirs.get(info["id"]) if audio else None
-            if existing:   # video đã tải trước đó (kể cả khi tiêu đề trên YouTube đã đổi): đặt MP3 vào cùng thư mục
-                folder = existing[0]
-            else:
-                folder = channel_dir / f"{date} - {safe_name(info.get('title', ''))} [{info['id']}]"
-            out_file = folder / ("audio.mp3" if audio else "video.mp4")
+            folder = channel_dir / f"{date} - {safe_name(info.get('title', ''))} [{info['id']}]"
+            out_file = folder / "video.mp4"
             if out_file.exists():
                 skipped += 1
                 job.log(f"[{ok}/{target}] Bỏ qua (đã có): {folder.name}")
@@ -871,28 +840,16 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
                 created_dir = folder
             folder.mkdir(parents=True, exist_ok=True)
 
-            if audio:
-                dl_opts = _opts(
-                    {
-                        "format": "bestaudio/best",
-                        "outtmpl": str(folder / "audio.%(ext)s"),
-                        "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": MP3_KBPS}],
-                        "sleep_interval": sleep_min,
-                        "max_sleep_interval": sleep_max,
-                    },
-                    platform,
-                )
-            else:
-                dl_opts = _opts(
-                    {
-                        **video_format(platform, max_height),
-                        "merge_output_format": "mp4",
-                        "outtmpl": str(folder / "video.%(ext)s"),
-                        "sleep_interval": sleep_min,
-                        "max_sleep_interval": sleep_max,
-                    },
-                    platform,
-                )
+            dl_opts = _opts(
+                {
+                    **video_format(platform, max_height),
+                    "merge_output_format": "mp4",
+                    "outtmpl": str(folder / "video.%(ext)s"),
+                    "sleep_interval": sleep_min,
+                    "max_sleep_interval": sleep_max,
+                },
+                platform,
+            )
             job.data.pop("file", None)
             dl_opts["progress_hooks"] = [_progress_hook(job, folder.name)]
             with YoutubeDL(dl_opts) as ydl:
@@ -909,31 +866,30 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
             if not out_file.exists():
                 raise RuntimeError(f"Không thấy file {out_file.name} sau khi tải (thiếu ffmpeg hoặc {source} trả về định dạng lạ).")
 
-            if not existing:   # video đã tải trước đó thì giữ nguyên tiêu đề, mô tả, hashtag, meta
-                (folder / "title.txt").write_text(info.get("title") or "", encoding="utf-8")
-                (folder / "description.txt").write_text(info.get("description") or "", encoding="utf-8")
-                (folder / "hashtags.txt").write_text("\n".join(extract_hashtags(info)), encoding="utf-8")
-                (folder / "meta.json").write_text(
-                    json.dumps(
-                        {
-                            "id": info.get("id"),
-                            "title": info.get("title"),
-                            "channel": info.get("uploader") or info.get("channel"),
-                            "upload_date": info.get("upload_date"),
-                            "duration": info.get("duration"),
-                            "source_url": video_url,
-                            "platform": platform,
-                        },
-                        ensure_ascii=False,
-                        indent=2,
-                    ),
-                    encoding="utf-8",
-                )
+            (folder / "title.txt").write_text(info.get("title") or "", encoding="utf-8")
+            (folder / "description.txt").write_text(info.get("description") or "", encoding="utf-8")
+            (folder / "hashtags.txt").write_text("\n".join(extract_hashtags(info)), encoding="utf-8")
+            (folder / "meta.json").write_text(
+                json.dumps(
+                    {
+                        "id": info.get("id"),
+                        "title": info.get("title"),
+                        "channel": info.get("uploader") or info.get("channel"),
+                        "upload_date": info.get("upload_date"),
+                        "duration": info.get("duration"),
+                        "source_url": video_url,
+                        "platform": platform,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
             ok += 1
             fail_streak = 0
             finish_id(vid, src, fresh=True)
-            job.log(f"[{ok}/{target}] Xong: {folder.name}" + (" (audio.mp3)" if audio else ""))
-            if not audio and reelcheck.enabled():   # kiểm tra luôn video vừa tải có đạt yêu cầu Reels không
+            job.log(f"[{ok}/{target}] Xong: {folder.name}")
+            if reelcheck.enabled():   # kiểm tra luôn video vừa tải có đạt yêu cầu Reels không
                 try:
                     chk = reelcheck.ensure(folder)
                     if chk and chk["errors"]:
@@ -959,4 +915,4 @@ def _run(job, url: str, folder_name: str, kind: str, limit: int, note: str, page
                 login_halt()
         job.set_progress(ok, target)
 
-    return f"Tải xong {ok}{' MP3' if audio else ''}, bỏ qua {skipped}" + (f" (và {n_gone} video đã xoá trước đây)" if n_gone else "") + f", lỗi {failed}. Thư mục: {name}" + (f" Trong đó {n_images_notes} bài chỉ có ảnh (lưu ở thư mục images của từng bài)." if n_images_notes else "") + (f" Có {bad_links} link không lấy được." if bad_links else "") + (f" {empty} bài không có video/ảnh nào để tải." if empty else "") + (f" Danh sách {len(book.errors)} link lỗi ở cuối nhật ký." if book.errors else "") + (f" Bỏ qua {filtered} bài không đúng loại đã chọn." if filtered else "") + (" " + halt if halt else "")
+    return f"Tải xong {ok}, bỏ qua {skipped}" + (f" (và {n_gone} video đã xoá trước đây)" if n_gone else "") + f", lỗi {failed}. Thư mục: {name}" + (f" Trong đó {n_images_notes} bài chỉ có ảnh (lưu ở thư mục images của từng bài)." if n_images_notes else "") + (f" Có {bad_links} link không lấy được." if bad_links else "") + (f" {empty} bài không có video/ảnh nào để tải." if empty else "") + (f" Danh sách {len(book.errors)} link lỗi ở cuối nhật ký." if book.errors else "") + (f" Bỏ qua {filtered} bài không đúng loại đã chọn." if filtered else "") + (" " + halt if halt else "")

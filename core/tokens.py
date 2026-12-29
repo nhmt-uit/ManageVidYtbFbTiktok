@@ -32,7 +32,7 @@ def _long_lived_user_token() -> str:
     app_id = config.get("FB_APP_ID")
     app_secret = config.get("FB_APP_SECRET")
     if not (user_token and app_id and app_secret):
-        raise RuntimeError("Cần điền App ID, App Secret và User token trong Cài đặt > Token FB.")
+        raise RuntimeError("Cần điền App ID, App Secret và User token trong Cài đặt > Fanpage.")
     ll = _get(
         f"{config.graph_url()}/oauth/access_token",
         {

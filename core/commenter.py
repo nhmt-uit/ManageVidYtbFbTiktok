@@ -2,7 +2,7 @@
 
 Nội dung comment của mỗi video, theo thứ tự ưu tiên:
   1. comment.txt trong thư mục video (nếu là "-" thì video này không comment)
-  2. Kho comment của Fanpage đã đăng video đó (Cài đặt > Cài đặt Page): chọn ngẫu nhiên một câu
+  2. Kho comment của Fanpage đã đăng video đó (Cài đặt > Fanpage): chọn ngẫu nhiên một câu
      khi đến lúc comment, cố gắng không trùng câu vừa dùng ngay trước đó.
 
 Câu đã chọn được lưu vào scheduled.json (comment_text) nên các lần thử lại vẫn dùng đúng câu đó.
@@ -12,7 +12,6 @@ Facebook chỉ cho comment sau khi bài đã đăng, nên tiến trình nền ch
 from __future__ import annotations
 
 import json
-import re
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -47,70 +46,23 @@ def raw_video_comment(folder: Path):
     return text or None
 
 
-# ---------- Link affiliate riêng của video ----------
-LINK_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
-LINK_MAX = 500
-
-
-def clean_link(text: str) -> str:
-    """Trả về link hợp lệ (http/https) hoặc ném ValueError. Rỗng nghĩa là xóa link."""
-    t = (text or "").strip()
-    if not t:
-        return ""
-    if len(t) > LINK_MAX or not LINK_RE.match(t):
-        raise ValueError("Link phải bắt đầu bằng http:// hoặc https:// và không chứa khoảng trắng.")
-    return t
-
-
-def read_link(folder: Path) -> str:
-    return _read(folder / "affiliate.txt")
-
-
-def save_link(folder: Path, text: str) -> str:
-    link = clean_link(text)
-    path = folder / "affiliate.txt"
-    if link:
-        path.write_text(link, encoding="utf-8")
-    elif path.exists():
-        path.unlink()
-    return link
-
-
-def eligible_pool(folder: Path, page_id: str) -> list[str]:
-    """Các câu trong kho dùng được cho video này: câu có {link} chỉ dùng khi video có link affiliate."""
-    link = read_link(folder)
-    return [c for c in pages.read_pool(page_id) if link or "{link}" not in c]
-
-
-def compose(item: str, link: str) -> str:
-    """Thay {link} bằng link của video; câu không có {link} mà video có link thì thêm link xuống dòng cuối."""
-    if "{link}" in item:
-        return item.replace("{link}", link)[:COMMENT_MAX]
-    if link:
-        return (item + "\n" + link)[:COMMENT_MAX]
-    return item[:COMMENT_MAX]
-
-
 def has_comment(folder: Path, page_id: str) -> bool:
-    """Video này có comment để gửi không (riêng của video, hoặc kho comment của Page có câu dùng được)."""
+    """Video này có comment để gửi không (riêng của video, hoặc kho comment của Page có câu nào không)."""
     own = raw_video_comment(folder)
     if own is not None:
         return own != "-"
-    return bool(eligible_pool(folder, page_id))
+    return bool(pages.read_pool(page_id))
 
 
 def resolve_comment(folder: Path, sched: dict, page_id: str) -> str:
-    """Nội dung sẽ gửi. Riêng của video > câu đã chọn trước đó (khi thử lại) > chọn ngẫu nhiên từ kho + link."""
+    """Nội dung sẽ gửi. Riêng của video > câu đã chọn trước đó (khi thử lại) > chọn ngẫu nhiên từ kho."""
     own = raw_video_comment(folder)
     if own is not None:
         return "" if own == "-" else own[:COMMENT_MAX]
     prev = (sched.get("comment_text") or "").strip()
     if prev:
         return prev[:COMMENT_MAX]
-    items = eligible_pool(folder, page_id)
-    if not items:
-        return ""
-    return compose(pages.pick_random(page_id, items), read_link(folder))
+    return pages.pick_random(page_id)[:COMMENT_MAX]
 
 
 def save_video_comment(folder: Path, text: str) -> None:
@@ -314,6 +266,18 @@ def process(job, folder: Path, force: bool = False):
         message = resolve_comment(folder, sched, page_id)
         if not message:
             return "none", "Video này chưa có nội dung comment."
+        if sched.get("by_hand") and not force:   # bài đăng tay: có thể bạn đã tự comment rồi, xem trước để không comment trùng
+            from . import handpost
+            ok, own = handpost.page_comment(page, video_id)
+            if not ok:
+                sched["comment_next_try"] = (now + timedelta(minutes=15)).isoformat()
+                write_sched(folder, sched)
+                return "wait", "Chưa đọc được comment của bài."
+            if own:
+                sched["comment_id"] = own
+                write_sched(folder, sched)
+                _log(job, f"Page đã có comment sẵn, bỏ qua: {folder.name}")
+                return "done", "Page đã comment bài này rồi."
         sched["comment_text"] = message  # giữ nguyên câu này cho các lần thử lại
         try:
             cid = post_comment(page_id, token, video_id, message)
@@ -535,7 +499,7 @@ def _comment_round(job) -> int:
 
 def _worker(job, manager) -> None:
     fbgate.mark_background()   # mọi lượt đọc trạng thái của luồng này tính vào phần ngân sách dành cho việc chạy nền
-    job.log("Tự động comment: sẵn sàng. Bật/tắt cho từng Page ở Cài đặt > Cài đặt Page.")
+    job.log("Tự động comment: sẵn sàng. Bật/tắt cho từng Page ở Cài đặt > Fanpage.")
     announced = None
     last_stock = 0.0
     gate_noted = False
@@ -551,6 +515,12 @@ def _worker(job, manager) -> None:
                 refresh_due(job)
         except Exception as exc:  # noqa: BLE001
             job.log(f"Lỗi kiểm tra trạng thái đăng: {exc}")
+        try:   # Page đăng Facebook bằng tay: nhận các bài đã lên Page (mỗi Page 15 phút một lần)
+            if not wait_min and not manager.has_running("status-check"):
+                from . import handpost
+                handpost.tick(job.log)
+        except Exception as exc:  # noqa: BLE001
+            job.log(f"Lỗi nhận bài đăng tay: {exc}")
         try:
             from . import ytdlp_update
             ytdlp_update.tick(manager, job)   # mỗi ngày kiểm tra và cập nhật yt-dlp (bật/tắt ở Cài đặt chung)

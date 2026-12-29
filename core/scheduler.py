@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import commenter, config, fbgate, library, pages, planner, ratelimit, reelcheck, series, xpost
+from . import commenter, config, fbgate, library, pages, planner, ratelimit, reelcheck, xpost
 from .videofile import video_file
 
 
@@ -162,7 +162,7 @@ def recent_created(page_id: str, hours: float = 24) -> list[datetime]:
     for folder in commenter.find_scheduled():
         sched = commenter.read_sched(folder)
         pg = pages.resolve(sched)
-        if not pg or pg["id"] != page_id:
+        if not pg or pg["id"] != page_id or sched.get("by_hand"):   # bài đăng tay không tốn lượt đăng qua API
             continue
         when = commenter._parse(sched.get("created_at"))
         if when is None:
@@ -189,7 +189,7 @@ def recent_created(page_id: str, hours: float = 24) -> list[datetime]:
             sched = commenter.read_sched_file(p)
             pg = pages.resolve(sched)
             when = commenter._parse(sched.get("created_at"))
-            if pg and pg["id"] == page_id and when is not None and when >= cutoff:
+            if pg and pg["id"] == page_id and not sched.get("by_hand") and when is not None and when >= cutoff:
                 out.append(when.astimezone(timezone.utc))
     return sorted(out)
 
@@ -216,7 +216,7 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
     if blocked and not dry_run:
         raise RuntimeError(
             f"Facebook đang giới hạn tần suất đăng của Page này, dự kiến đến {blocked.astimezone(tz):%H:%M %d/%m} ({tz_name}). "
-            "Đợi hết thời gian này rồi hẹn tiếp để tránh bị chặn lâu hơn. Nếu bạn chắc chắn đã hết bị chặn, bấm \"Bỏ cảnh báo\" ở Cài đặt > Cài đặt Page."
+            "Đợi hết thời gian này rồi hẹn tiếp để tránh bị chặn lâu hơn. Nếu bạn chắc chắn đã hết bị chặn, bấm \"Bỏ cảnh báo\" ở Cài đặt > Fanpage."
         )
     first = datetime.strptime(start, "%Y-%m-%d %H:%M").replace(tzinfo=tz)
     if mode != "auto" and first < datetime.now(tz) + timedelta(minutes=15):
@@ -289,21 +289,6 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
         random.shuffle(folders)
     elif order == "selected":
         pass
-    elif order == "episode":
-        # phim nhiều tập: tập nhỏ đăng trước. Giữ nguyên vị trí tương đối giữa các phim (phim nào được chọn trước thì đứng trước)
-        infos = []
-        for d in folders:
-            i = series.info_for(d)
-            ch = library.channel_of(d)
-            i["channel"] = ch.name if ch else ""
-            infos.append(i)
-        series.finalize(infos)   # cùng cách gộp nhóm với thư viện
-        keys = {d: (i["series_key"] or f"~{d.name}") for d, i in zip(folders, infos)}
-        info_of = dict(zip(folders, infos))
-        first_at = {}   # không đặt tên "first": biến đó là giờ đăng đầu tiên, dùng ở dưới
-        for i, d in enumerate(folders):
-            first_at.setdefault(keys[d], i)
-        folders.sort(key=lambda d: (first_at[keys[d]], series.order_key(info_of[d]), d.name))
     else:
         folders.sort(key=lambda d: d.name)
 
@@ -409,7 +394,7 @@ def run(job, page_id: str, rels: list[str], start: str, interval_hours: float, t
                 pages.mark_blocked(page_id, hours, str(exc))
                 raise RuntimeError(
                     f"Facebook đang giới hạn tần suất đăng của Page này. Đã hẹn thành công {done}/{total} video trước khi bị chặn; "
-                    f"app dừng lại để không bị chặn lâu hơn. Hãy đợi ít nhất {hours} giờ rồi hẹn tiếp (app sẽ nhắc ở Tổng quan và Cài đặt > Cài đặt Page). "
+                    f"app dừng lại để không bị chặn lâu hơn. Hãy đợi ít nhất {hours} giờ rồi hẹn tiếp (app sẽ nhắc ở Tổng quan và Cài đặt > Fanpage). "
                     f"Chi tiết từ Facebook: {exc}"
                 ) from None
             raise RuntimeError(

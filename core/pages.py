@@ -231,6 +231,11 @@ def channel_tag(p) -> str:
     return "#" + u if u else ""
 
 
+def mark_hand_synced(page_id: str, now: datetime) -> None:
+    """Page đăng tay đã được dò bài lần đầu (xem handpost.py): từ đây video quá hạn được tự xoá như thường."""
+    _mutate(page_id, lambda p: p.__setitem__("hand_sync_at", now.isoformat()))
+
+
 def set_username(page_id: str, raw) -> dict:
     u = clean_username(raw)
     def fn(p):

@@ -102,7 +102,7 @@ def plan(rules: dict, n: int, earliest: datetime, tz: ZoneInfo, existing: list[d
     """Trả về n giờ đăng. Không đủ chỗ trong 29 ngày thì ném PlanError; với partial=True trả về số giờ xếp được
     (ít hơn n), và chỉ ném lỗi khi không còn chỗ nào."""
     if not rules["slots"]:
-        raise PlanError("Page này chưa có khung giờ đăng. Vào Cài đặt > Cài đặt Page > Quy tắc đăng để thêm, hoặc chọn kiểu hẹn cách nhau cố định.")
+        raise PlanError("Page này chưa có khung giờ đăng. Vào Cài đặt > Fanpage, bấm vào tên Page để thêm, hoặc chọn kiểu hẹn cách nhau cố định.")
     now = now or datetime.now(tz)
     start_at = max(earliest, now + timedelta(minutes=LEAD_MINUTES))
     limit = now + timedelta(days=MAX_DAYS) - timedelta(hours=1)
@@ -133,7 +133,7 @@ def plan(rules: dict, n: int, earliest: datetime, tz: ZoneInfo, existing: list[d
         raise PlanError(
             f"Chỉ xếp được {len(chosen)}/{n} video vào khung giờ còn trống trong {MAX_DAYS} ngày tới "
             f"(khung giờ: {', '.join(rules['slots'])}; tối đa {rules['max_per_day']} bài/ngày). "
-            "Bạn có thể: tick \"Nếu không đủ chỗ, chỉ xếp phần vừa đủ\" để đăng phần xếp được và để phần còn lại lần sau; "
+            "Bạn có thể: tích ô \"xếp phần vừa đủ\" để đăng phần xếp được và để phần còn lại lần sau; "
             "chọn ít video hơn; thêm khung giờ; hoặc tăng số bài tối đa mỗi ngày."
         )
     return chosen
@@ -160,9 +160,11 @@ def warnings(page: dict, times: list[datetime], existing: list[datetime]) -> lis
     if close:
         shown = "; ".join(close[:3]) + (f"; ... (+{len(close) - 3})" if len(close) > 3 else "")
         out.append(f"{len(close)} cặp bài cách nhau dưới {WARN_GAP_MINUTES} phút: {shown}. Đăng dày dễ bị Facebook giảm phân phối.")
-    if page.get("auto_comment") and len(times) >= 5:
+    if page.get("auto_comment"):
         pool = len(pages.read_pool(page["id"]))
-        if pool < 3:
+        if not pool:
+            out.append("Kho comment của Page đang trống: bài nào không có comment riêng sẽ không được comment.")
+        elif pool < 3 and len(times) >= 5:
             out.append(f"Kho comment của Page chỉ có {pool} câu cho {len(times)} bài: comment sẽ lặp lại nhiều, dễ bị coi là spam.")
     return out
 

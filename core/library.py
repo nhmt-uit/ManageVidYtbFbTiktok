@@ -7,7 +7,7 @@ import re
 import threading
 from pathlib import Path
 
-from . import commenter, config, pages, publish, reelcheck, series, xpost
+from . import commenter, config, pages, publish, reelcheck, xpost
 from .videofile import APPROVED, DRAFT, video_file
 
 DATE_RE = re.compile(r"^(\d{8}) - ")
@@ -346,19 +346,18 @@ def _video_info(root: Path, vdir: Path, channel_dir: Path | None) -> dict:
         "date": f"{date[:4]}-{date[4:6]}-{date[6:]}" if date else "",
         "size_mb": round(size / 1048576, 1),
         "scheduled": scheduled,
-        "yt_id": yt_id(vdir),
-        "affiliate": bool(_read(vdir / "affiliate.txt")),
         "publish_status": sched.get("publish_status", ""),
         "publish_detail": sched.get("publish_detail", ""),
         "publish_checked_at": sched.get("publish_checked_at", ""),
         "permalink": sched.get("permalink", ""),
+        "by_hand": bool(sched.get("by_hand")),            # bài đăng tay app tự nhận (handpost.py)
+        "hold_delete": bool(sched.get("hold_delete")),    # tự xoá bỏ qua, chờ bạn xoá tay
         "overdue": publish.overdue(sched) if sched else False,
         "page_id": page_id,
         "page_name": page_name,
         "comment_status": comment_state,
         "comment_error": comment_error,
         "has_permission": has_permission,
-        "has_audio": (vdir / "audio.mp3").exists(),
         "edited": edited,
         "has_draft": has_draft,
         "has_subs": (vdir / "subs.json").exists(),
@@ -369,7 +368,6 @@ def _video_info(root: Path, vdir: Path, channel_dir: Path | None) -> dict:
         "source": src.relative_to(root).as_posix() if src else "",   # bản làm ra: thư mục nguồn của nó
         "is_source": src is None and is_source(vdir),                # nguồn đã có bản làm ra: không hẹn giờ
         "derived_name": vdir.name if src else "",
-        **series.info_for(vdir),   # phim / tập nhận từ tiêu đề (hoặc sửa tay); series.finalize gộp nhóm sau
     }
 
 
@@ -416,12 +414,6 @@ def scan(page_id: str | None = None) -> dict:
             "scheduled": sum(1 for v in group if v["scheduled"]),
             "pages": sorted({v["page_id"] for v in group if v["scheduled"] and v["page_id"]}),
         })
-
-    by_channel: dict[str, list[dict]] = {}
-    for v in videos:
-        by_channel.setdefault(v["channel"], []).append(v)
-    for group_videos in by_channel.values():   # phim nhiều tập: gộp theo từng thư mục kênh (mỗi thư mục thuộc đúng một Page)
-        series.finalize(group_videos)
 
     unassigned = [i for i in infos if not i["owner"]]
     if page_id:
@@ -549,7 +541,6 @@ def get_text(rel: str) -> dict:
         # ô comment: chỉ comment riêng của video (có thể là "-"); trống = chọn ngẫu nhiên trong kho
         "comment": own_comment if own_comment is not None else "",
         "comment_custom": own_comment is not None,
-        "affiliate": commenter.read_link(d),
     }
 
 

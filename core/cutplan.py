@@ -147,7 +147,7 @@ Chỉ trả về MỘT đối tượng JSON, không thêm chữ nào ngoài JSON
 def suggest(title: str, cues: list[dict], duration: float, notes: str = "", cancelled=lambda: False, model: str = "") -> dict:
     """Gọi Claude, kiểm tra kết quả. Trả về {"segments", "summary"} đã làm sạch (tổng không quá MAX_TOTAL)."""
     if not cues:
-        raise CutError("Chưa có phụ đề. Hãy phiên âm (bước 1) trước để Claude biết nội dung từng đoạn.")
+        raise CutError("Chưa có phụ đề. Hãy phiên âm (tab Phụ đề) trước để Claude biết nội dung từng đoạn.")
     try:
         data = hooks.parse_result(hooks.run_claude(build_prompt(title, cues, duration, notes), cancelled=cancelled, model=model))
     except hooks.HookError as exc:

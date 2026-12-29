@@ -4,563 +4,515 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý video</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b6b7a'/%3E%3Cpath d='M12.5 10v12l9.5-6z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="top">
-    <h1>Quản lý video</h1>
-    <nav class="tabs" id="gtabs" aria-label="Điều hướng">
-      <button data-view="overview" class="active">Tổng quan</button>
-      <button data-view="videos">Video</button>
-      <button data-ptab="calendar" title="Lịch đăng của một Fanpage (chọn Page ở đầu màn hình)">Lịch</button>
-      <button data-ptab="stats" title="Thống kê bài đăng của một Fanpage (chọn Page ở đầu màn hình)">Thống kê</button>
-      <button data-view="download">Tải video</button>
-      <button data-view="settings">Cài đặt</button>
+<div class="shell">
+  <!-- THANH BÊN: màn hình ở trên, Fanpage đang xem ở giữa, công cụ ở dưới -->
+  <aside class="side">
+    <button class="brand" type="button" data-view="overview" aria-label="Quản lý video, về Tổng quan"><span class="brand-mark"><span data-ic="play"></span></span><span>Quản lý video</span></button>
+    <nav class="nav" aria-label="Màn hình">
+      <button type="button" data-view="overview" title="Tổng quan"><span data-ic="home"></span><span>Tổng quan</span></button>
+      <button type="button" data-view="download" title="Tải video"><span data-ic="download"></span><span>Tải video</span></button>
+      <button type="button" data-view="videos" title="Video"><span data-ic="film"></span><span>Video</span></button>
+      <button type="button" data-view="calendar" title="Lịch"><span data-ic="calendar"></span><span>Lịch</span></button>
+      <button type="button" data-view="stats" title="Thống kê"><span data-ic="chart"></span><span>Thống kê</span></button>
     </nav>
-    <div class="fbu" id="fbu">
-      <button type="button" class="fbu-chip ok" id="fbu-chip" aria-haspopup="true" aria-expanded="false"
-        title="Số lượt gọi Facebook của app trong 60 phút qua. Facebook giới hạn theo giờ nên app tự đếm và tự dừng trước khi bị chặn.">
-        <span class="fbu-dot" aria-hidden="true"></span><span id="fbu-text">Facebook</span>
+    <div class="pages-nav">
+      <div class="side-h">Fanpage</div>
+      <div class="scope-list" id="scope-list" role="group" aria-label="Chọn Fanpage"></div>
+    </div>
+    <div class="side-foot">
+      <button type="button" class="fbu-chip ok" id="fbu-chip" aria-haspopup="true" aria-expanded="false" title="Số lần app gọi Facebook trong 60 phút qua. Bấm để xem chi tiết.">
+        <span class="t"><span id="fbu-text">Facebook</span></span><span class="fbu-meter" aria-hidden="true"><i id="fbu-meter"></i></span>
       </button>
-      <div class="fbu-pop" id="fbu-pop" hidden role="dialog" aria-label="Lượt gọi Facebook">
-        <h3>Lượt gọi Facebook trong 60 phút qua</h3>
-        <progress id="fbu-bar" value="0" max="1"></progress>
-        <p class="fbu-line" id="fbu-main"></p>
-        <p class="fbu-line muted" id="fbu-split"></p>
-        <p class="fbu-line muted" id="fbu-fb"></p>
-        <p class="fbu-line bad" id="fbu-pause" hidden></p>
-        <button type="button" class="ghost" id="fbu-clear" hidden title="Chỉ dùng khi bạn chắc Facebook đã hết giới hạn">Bỏ trạng thái dừng</button>
-        <p class="fbu-line muted" id="fbu-cost"></p>
-        <p class="fbu-line muted">Facebook cho khoảng 200 lượt gọi mỗi giờ với app của bạn và khóa cả app nếu vượt, nên app tự chừa dư. Đổi mức tối đa ở Cài đặt > Chung.</p>
-      </div>
+      <nav class="nav" aria-label="Công cụ">
+        <button type="button" data-view="jobs" title="Nhật ký"><span data-ic="list"></span><span>Nhật ký</span></button>
+        <button type="button" data-view="settings" title="Cài đặt"><span data-ic="sliders"></span><span>Cài đặt</span></button>
+      </nav>
     </div>
-  </header>
-
-  <nav class="subtabs setnav" id="setnav" hidden aria-label="Cài đặt">
-    <button data-go="fanpages">Fanpage</button>
-    <button data-go="pagesettings" title="Kho comment, quy tắc và giới hạn riêng của từng Page">Cài đặt Page</button>
-    <button data-go="folders">Thư mục</button>
-    <button data-go="settings:comment">Mặc định Page</button>
-    <button data-go="settings:token">Token FB</button>
-    <button data-go="settings:notify">Thông báo</button>
-    <button data-go="settings:translate">Dịch phụ đề</button>
-    <button data-go="settings:general">Chung</button>
-    <button data-go="jobs">Nhật ký</button>
-  </nav>
-
-  <div class="ctx" id="ctx" hidden>
-    <div class="ctx-row">
-      <label class="ctx-pick">Fanpage
-        <select id="ctx-page" aria-label="Chọn Fanpage"></select>
-      </label>
-    </div>
-    <p class="hint" id="ctx-hint"></p>
-  </div>
+  </aside>
 
   <main>
     <!-- TỔNG QUAN -->
     <section id="tab-overview" class="tab active">
-      <div class="panel ov-alert" id="ov-alert" hidden></div>
-      <div class="panel" id="ov-unassigned" hidden></div>
-      <h2 class="ov-title">Tổng quan các Fanpage</h2>
-      <p class="hint">Bấm một Fanpage để vào làm việc: tải video, thư viện, lịch và cài đặt đều tách riêng theo từng Page.</p>
+      <header class="vh"><div class="vh-t"><h1>Tổng quan</h1><span class="count" id="ov-date"></span></div></header>
+      <div class="ov-top" id="ov-top" hidden>
+        <section class="panel"><h2>Việc cần làm</h2><div class="todo" id="ov-todo"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Sắp đăng</h2><button class="link" type="button" id="ov-cal">Mở lịch</button></div><div class="next-list" id="ov-next"></div></section>
+      </div>
+      <div class="sec-h" id="ov-pages-h" hidden><h2>Fanpage</h2></div>
       <div id="ov-grid" class="ov-grid"></div>
-      <div id="ov-empty" class="empty" hidden>Chưa có Fanpage nào. Vào Cài đặt > Fanpage để thêm.</div>
+      <div id="ov-unassigned" class="quiet" hidden></div>
+      <div id="ov-empty" class="empty" hidden><span data-ic="flag"></span><b>Chưa kết nối Fanpage nào</b><span>Thêm Fanpage để hẹn giờ đăng, xem lịch và thống kê.</span><div class="actions"><button class="primary" type="button" data-view="settings">Kết nối Fanpage</button></div></div>
     </section>
 
     <!-- TẢI VIDEO -->
     <section id="tab-download" class="tab">
-      <div class="panel">
-        <h2>Tải video từ YouTube, TikTok, Rednote hoặc Bilibili</h2>
-        <p class="hint" id="dl-page"></p>
-        <p class="hint">Chỉ tải nội dung của kênh đã đồng ý cho bạn tải và đăng lại. Mỗi kênh lưu vào một thư mục riêng, kèm ghi chú sự đồng ý. Video TikTok được tải bản gốc không logo; nếu TikTok chỉ cho bản có logo thì app bỏ qua video đó và báo trong nhật ký. Rednote (xiaohongshu.com, rednote.com, xhslink.com) chỉ tải được theo link từng bài (dán cả đoạn chia sẻ từ app cũng được; bài chỉ có ảnh thì lưu ảnh vào thư mục images) và nên đặt cookie đăng nhập ở Cài đặt > Chung. Bilibili tải theo link video (bilibili.com/video/BV..., b23.tv) hoặc trang kênh (space.bilibili.com/...); nên đặt cookie Bilibili ở Cài đặt > Chung (bản 1080p, đỡ bị chặn khi đọc kênh).</p>
-        <form id="dl-form" class="form">
-          <label>Đường dẫn kênh hoặc video (nhiều link: mỗi dòng một link)
-            <textarea id="dl-url" required rows="2" placeholder="https://www.youtube.com/@tenkenh hoặc https://www.tiktok.com/@tenkenh&#10;Rednote, Bilibili: dán link từng bài/video. Nhiều link thì mỗi dòng một link."></textarea>
-          </label>
-          <div class="file-row">
-            <button class="ghost" id="dl-file-btn" type="button">Mở file .txt chứa link</button>
-            <input id="dl-file" type="file" accept=".txt,text/plain" hidden>
-            <span class="hint" id="dl-file-info">Mỗi dòng một link (tối đa 1000). Link tải xong sẽ được xoá khỏi file; link lỗi giữ lại và được báo cuối lượt tải. Dừng khi đủ số video mới ở ô bên dưới.</span>
-          </div>
-          <details class="rn-tool">
-            <summary>Rednote: lấy link cả trang cá nhân</summary>
-            <ol class="hint">
-              <li>Bấm nút bên dưới để chép script vào clipboard.</li>
-              <li>Mở trang cá nhân Rednote trong Chrome (đã đăng nhập, trang của bạn hoặc người cho phép), bấm F12, chọn tab <b>Console</b>. Nếu Chrome chặn dán thì gõ <code>allow pasting</code> rồi Enter.</li>
-              <li>Dán (Cmd+V), Enter. Script tự cuộn chậm đến cuối trang rồi hiện nút <b>Chép</b>; dán link vào ô trên (tối đa 1000 link mỗi lần).</li>
-            </ol>
-            <button class="ghost" id="rn-script-copy" type="button">Chép script lấy link Rednote</button>
-          </details>
-          <label>Tên thư mục lưu
-            <input id="dl-folder" list="dl-folders" autocomplete="off" placeholder="Để trống = lấy theo tên kênh; bấm vào đây để chọn thư mục có sẵn">
-            <datalist id="dl-folders"></datalist>
-          </label>
-          <label>Đăng lên Fanpage
-            <select id="dl-target" aria-label="Fanpage cho thư mục tải về"></select>
-            <small class="hint" id="dl-target-note"></small>
-          </label>
-          <div class="row">
-            <label>Tải về
-              <select id="dl-format">
-                <option value="video">Video (mp4)</option>
-                <option value="audio">Chỉ âm thanh (MP3 320 kbps)</option>
-              </select>
+      <header class="vh"><div class="vh-t"><h1>Tải video</h1></div></header>
+      <div class="dl-grid">
+        <div class="stack">
+          <form id="dl-form" class="panel form">
+            <label>Link video hoặc link kênh
+              <textarea id="dl-url" required rows="4" placeholder="Dán link YouTube, TikTok, Rednote hoặc Bilibili&#10;Nhiều link thì mỗi dòng một link"></textarea>
             </label>
-            <label title="Chỉ áp dụng cho link Rednote: bài Rednote có thể là video hoặc ảnh">Nội dung (Rednote)
-              <select id="dl-content">
-                <option value="all">Toàn bộ (video và ảnh)</option>
-                <option value="video">Chỉ video</option>
-                <option value="images">Chỉ ảnh</option>
-              </select>
+            <div class="src-row">
+              <span id="dl-detect" class="badges"></span><span class="grow"></span>
+              <button class="ghost sm" id="dl-file-btn" type="button" title="Mỗi dòng một link, tối đa 1000. Link tải xong được xoá khỏi file, link lỗi giữ lại."><span data-ic="doc"></span>Lấy link từ file .txt</button>
+              <button class="ghost sm" id="rn-help" type="button" hidden><span data-ic="spark"></span>Lấy link cả trang Rednote</button>
+              <input id="dl-file" type="file" accept=".txt,text/plain" hidden>
+            </div>
+            <p class="hint" id="dl-file-info"></p>
+            <div class="row">
+              <label>Lưu vào thư mục
+                <input id="dl-folder" list="dl-folders" autocomplete="off" placeholder="Để trống: đặt theo tên kênh">
+                <datalist id="dl-folders"></datalist>
+              </label>
+              <label>Đăng lên Fanpage
+                <select id="dl-target"></select>
+              </label>
+            </div>
+            <p class="hint" id="dl-target-note"></p>
+            <div class="row">
+              <label title="Video đã tải rồi được bỏ qua và không tính vào số này. Tải đủ thì dừng.">Số video mới cần tải
+                <input id="dl-limit" type="number" min="0" value="5">
+                <small>Ghi 0 để tải hết video mới</small>
+              </label>
+              <label id="dl-kind-wrap" hidden>Lấy từ kênh
+                <select id="dl-kind" data-seg><option value="shorts">Shorts</option><option value="videos">Video dài</option></select>
+              </label>
+              <label id="dl-content-wrap" hidden>Bài Rednote
+                <select id="dl-content"><option value="all">Cả video và ảnh</option><option value="video">Chỉ video</option><option value="images">Chỉ ảnh</option></select>
+              </label>
+            </div>
+            <label>Chủ kênh đồng ý khi nào, bằng cách nào
+              <input id="dl-note" placeholder="Ví dụ: đồng ý qua tin nhắn ngày 27/10/2026">
             </label>
-            <label>Loại nội dung (với link kênh)
-              <select id="dl-kind">
-                <option value="shorts">Shorts</option>
-                <option value="videos">Video thường</option>
-              </select>
-            </label>
-            <label title="Số video MỚI cần tải. Video/link đã tải rồi được bỏ qua (không tính vào số này, link một video không cần mở lại); tải đủ số này thì dừng, các link còn lại không được mở.">Số video mới cần tải (0 = tất cả video mới)
-              <input id="dl-limit" type="number" min="0" value="5">
-            </label>
-          </div>
-          <label>Ghi chú sự đồng ý của chủ kênh
-            <input id="dl-note" placeholder="Ví dụ: Chủ kênh đồng ý qua tin nhắn ngày 27/10/2026">
-          </label>
-          <label class="check" title="Mặc định app bỏ qua video đã tải rồi xoá (danh sách ở mục Video > Video đã xoá)">
-            <input id="dl-again" type="checkbox">
-            <span>Tải lại cả video đã xoá trước đây</span>
-          </label>
-          <label class="check">
-            <input id="dl-confirm" type="checkbox">
-            <span>Tôi xác nhận đã được chủ kênh đồng ý cho tải và đăng lại nội dung này.</span>
-          </label>
-          <div class="actions">
-            <button class="primary" id="dl-btn" type="submit">Tải về</button>
-            <button class="ghost" id="dl-cancel" type="button" hidden>Dừng</button>
-          </div>
-        </form>
-        <progress id="dl-bar" value="0" max="1" hidden></progress>
-        <div id="dl-prog" class="dl-prog" hidden>
-          <progress id="dl-prog-bar" value="0" max="100"></progress>
-          <div id="dl-prog-txt" class="hint"></div>
+            <label class="check"><input id="dl-again" type="checkbox"><span>Tải lại cả những video tôi đã xoá trước đây</span></label>
+            <label class="check"><input id="dl-confirm" type="checkbox"><span>Chủ kênh đã đồng ý cho tôi tải và đăng lại nội dung này</span></label>
+            <div class="actions">
+              <button class="primary" id="dl-btn" type="submit"><span data-ic="download"></span>Tải về</button>
+              <button class="ghost" id="dl-cancel" type="button" hidden>Dừng</button>
+            </div>
+          </form>
+          <section class="panel stack" id="dl-run" hidden>
+            <h2 id="dl-run-t">Tiến độ tải</h2>
+            <progress id="dl-bar" value="0" max="1" hidden></progress>
+            <div id="dl-prog" class="dl-prog" hidden><progress id="dl-prog-bar" value="0" max="100"></progress><div id="dl-prog-txt" class="hint"></div></div>
+            <pre id="dl-log" class="log" hidden></pre>
+            <div id="dl-errors" class="dl-errors" hidden></div>
+          </section>
         </div>
-        <pre id="dl-log" class="log" hidden></pre>
-        <div id="dl-errors" class="dl-errors" hidden></div>
+        <aside class="panel tips">
+          <h3>Dán được link nào?</h3>
+          <ul>
+            <li><b>YouTube, TikTok:</b> một video hoặc cả kênh. TikTok tải bản không logo, video nào chỉ có bản dính logo thì bỏ qua.</li>
+            <li><b>Bilibili:</b> một video hoặc trang kênh. Nên đặt cookie để có bản 1080p và đỡ bị chặn.</li>
+            <li><b>Rednote:</b> từng bài một, dán cả đoạn chia sẻ từ app cũng được. Bài chỉ có ảnh thì lưu ảnh.</li>
+          </ul>
+          <button class="link" type="button" id="dl-cookies"><span data-ic="key"></span>Đặt cookie đăng nhập</button>
+        </aside>
       </div>
     </section>
 
-    <!-- THƯ VIỆN & LÊN LỊCH -->
-
-    <section id="tab-library" class="tab">
-      <div class="lib-bar">
-        <div class="seg" id="lib-status" role="group" aria-label="Lọc theo trạng thái">
-          <button type="button" data-st="all" class="active">Tất cả <b></b></button>
-          <button type="button" data-st="new">Chưa lên lịch <b></b></button>
-          <button type="button" data-st="pending" title="Đã hẹn giờ, đang chờ đến giờ đăng">Chờ đăng <b></b></button>
-          <button type="button" data-st="published">Đã đăng <b></b></button>
-          <button type="button" data-st="problem" title="Facebook báo lỗi, hoặc đã quá giờ hẹn mà chưa đăng">Lỗi / quá giờ <b></b></button>
-          <button type="button" data-st="xmissing" hidden title="Video đã lên ít nhất một nơi nhưng chưa đánh dấu đủ các nền tảng Page đã bật">Đăng chưa đủ <b></b></button>
+    <!-- VIDEO -->
+    <section id="tab-videos" class="tab">
+      <header class="vh">
+        <div class="vh-t"><h1>Video</h1><button type="button" class="scope-pill" data-scope-pill aria-haspopup="menu"></button></div>
+        <div class="actions">
+          <button class="ghost" id="lib-reels" type="button" hidden><span data-ic="shield"></span>Kiểm tra chuẩn Reels</button>
+          <button class="ghost" id="lib-check" type="button" hidden title="Hỏi Facebook từng bài đã hẹn: đã đăng, bị lỗi hay đã bị xoá. Tốn khoảng 1 lượt gọi mỗi bài."><span data-ic="refresh"></span>Kiểm tra trạng thái</button>
+          <button class="ghost" id="lib-tools" type="button" aria-haspopup="menu">Công cụ<span data-ic="down"></span></button>
+          <button class="primary" id="lib-sched" type="button"><span data-ic="calplus"></span>Lên lịch</button>
         </div>
-        <select id="lib-scope" aria-label="Lọc theo Page" hidden></select>
+      </header>
+      <div class="stabs" id="lib-status" role="group" aria-label="Lọc theo trạng thái đăng">
+        <button type="button" data-st="all">Tất cả <b></b></button>
+        <button type="button" data-st="new">Chưa lên lịch <b></b></button>
+        <button type="button" data-st="pending" title="Đã hẹn giờ, đang chờ đến giờ đăng">Chờ đăng <b></b></button>
+        <button type="button" data-st="published">Đã đăng <b></b></button>
+        <button type="button" data-st="problem" title="Facebook báo lỗi, hoặc đã quá giờ hẹn mà chưa đăng">Lỗi / quá giờ <b></b></button>
+        <button type="button" data-st="xmissing" hidden title="Đã lên ít nhất một nơi nhưng chưa đủ các nền tảng Page đã bật">Đăng chưa đủ <b></b></button>
+      </div>
+      <div class="filters">
+        <div class="search"><span data-ic="search"></span><input type="search" id="lib-q" placeholder="Tìm theo tên video" aria-label="Tìm video"></div>
         <select id="lib-channel" aria-label="Lọc theo thư mục"></select>
-        <div class="seg" id="lib-edit" role="group" aria-label="Lọc theo chỉnh sửa video">
-          <button type="button" data-ed="all" class="active">Mọi video <b></b></button>
-          <button type="button" data-ed="todo" title="Video gốc vừa tải về, chưa qua chỉnh sửa (vẫn hẹn giờ đăng được)">Chưa chỉnh sửa <b></b></button>
-          <button type="button" data-ed="draft" title="Có bản chỉnh sửa nháp chưa duyệt">Chờ duyệt bản sửa <b></b></button>
-          <button type="button" data-ed="done" title="Đã chỉnh sửa và duyệt, hoặc bản làm ra trong thư mục ra/ (short, video dài)">Đã chỉnh sửa <b></b></button>
-        </div>
-        <input type="search" id="lib-q" placeholder="Tìm theo tên video..." aria-label="Tìm video">
-        <label class="check lib-group" title="Gom các tập của cùng một phim lại (nhận từ tiêu đề: Tập 5, Ep 5, (5/30)...), xếp theo thứ tự tập"><input id="lib-group" type="checkbox"> <span>Nhóm theo phim</span></label>
-      </div>
-      <div class="lib-actions">
-        <button class="ghost" id="lib-selall" type="button" title="Chọn mọi video chưa lên lịch đang hiển thị">Chọn tất cả</button>
-        <details class="menu left" id="sel-menu">
-          <summary class="ghost-summary" title="Tự chọn đủ số video cho 1 tuần, 2 tuần hoặc 1 tháng, tính theo số bài mỗi ngày của Fanpage đang chọn">Chọn đủ cho...</summary>
-          <div class="menu-pop">
-            <button class="link" type="button" data-days="7">1 tuần (7 ngày)</button>
-            <button class="link" type="button" data-days="14">2 tuần (14 ngày)</button>
-            <button class="link" type="button" data-days="28" title="Facebook chỉ cho hẹn giờ trong 29 ngày nên 1 tháng tính là 28 ngày">1 tháng (28 ngày)</button>
-          </div>
-        </details>
-        <button class="ghost" id="lib-selnone" type="button">Bỏ chọn</button>
+        <select id="lib-edit" aria-label="Lọc theo chỉnh sửa"></select>
         <span class="count" id="lib-count"></span>
-        <button class="primary" id="lib-sched" type="button" title="Mở cửa sổ lên lịch đăng cho các video đã chọn">Lên lịch...</button>
-        <button class="ghost" id="lib-reels" type="button">Kiểm tra Reels</button>
-        <button class="ghost" id="lib-check" type="button" title="Hỏi Facebook lần lượt từng bài đã hẹn của Page này (bỏ qua bài đã đăng) để cập nhật: đã đăng, bị lỗi hay đã bị xóa.">Kiểm tra trạng thái</button>
-        <button class="ghost" id="lib-refresh" type="button" title="Đọc lại danh sách từ thư mục video trên máy (video mới tải, file bạn vừa sửa). Không hỏi Facebook.">Làm mới</button>
-        <details class="menu" id="aff-menu">
-          <summary class="ghost-summary">Link affiliate</summary>
-          <div class="menu-pop">
-            <button class="link" id="aff-tpl" type="button" title="Tải file CSV có sẵn danh sách video để điền link affiliate">Tải CSV mẫu</button>
-            <button class="link" id="aff-import" type="button" title="Nhập link affiliate riêng cho từng video từ file CSV">Nhập từ file CSV</button>
-          </div>
-        </details>
-        <input type="file" id="aff-file" accept=".csv,text/csv,text/plain" hidden>
+        <span class="grow"></span>
+        <button class="ghost" id="lib-pick" type="button" aria-haspopup="menu"><span data-ic="check"></span>Chọn<span data-ic="down"></span></button>
       </div>
-      <p class="hint" id="lib-tabhint"></p>
-      <p class="msg" id="lib-scopehint" hidden>Đang xem nhiều Page: chọn một Page ở ô Page để lên lịch, huỷ lịch hàng loạt, kiểm tra Reels hay kiểm tra trạng thái. Xoá, chỉnh sửa video, đổi giờ / huỷ lịch từng bài vẫn làm được ở đây.</p>
       <p class="msg" id="sel-msg" role="status"></p>
-      <div class="selbar" id="selbar" hidden>
+      <div id="lib-grid" class="grid"></div>
+      <div id="lib-empty" class="empty" hidden></div>
+      <div class="selbar" id="selbar" role="region" aria-label="Thao tác với video đã chọn" hidden>
         <span id="selbar-count"></span>
         <button class="ghost" id="selbar-none" type="button">Bỏ chọn</button>
-        <button class="ghost btn-bad" id="selbar-rebook" type="button" hidden title="Gỡ lịch cũ của các bài lỗi / không thấy trên Facebook trong app để hẹn lại (không xóa gì trên Facebook)">Hẹn lại</button>
-        <button class="ghost btn-bad" id="selbar-cancel" type="button" hidden title="Xóa các bài hẹn trên Facebook và đưa video về Chưa lên lịch">Huỷ lịch</button>
-        <button class="ghost btn-bad" id="selbar-del" type="button" hidden title="Chuyển cả thư mục của các video đã chọn vào Thùng rác của macOS">Xoá</button>
-        <button class="primary" id="selbar-go" type="button">Lên lịch...</button>
+        <button class="ghost btn-bad" id="selbar-del" type="button" hidden title="Chuyển cả thư mục của các video đã chọn vào Thùng rác">Xoá</button>
+        <button class="ghost btn-bad" id="selbar-cancel" type="button" hidden title="Xoá bài hẹn trên Facebook, đưa video về Chưa lên lịch">Huỷ lịch</button>
+        <button class="ghost" id="selbar-rebook" type="button" hidden title="Gỡ lịch cũ trong app để hẹn lại, không xoá gì trên Facebook">Hẹn lại</button>
+        <button class="primary" id="selbar-go" type="button">Lên lịch</button>
       </div>
-      <p class="hint" id="lib-root"></p>
-      <p class="msg bad" id="lib-unassigned" hidden></p>
-      <div id="aff-report" class="panel" hidden></div>
-      <div id="lib-grid" class="grid"></div>
-      <div id="lib-empty" class="empty" hidden>Chưa có video nào. Vào tab "Tải video" để tải về.</div>
-      <details class="rn-tool" id="ed-removed">
-        <summary>Video đã xoá <b id="ed-removed-n"></b></summary>
-        <p class="hint">Video đã tải rồi xoá. Khi tải video, link của các video này được bỏ qua (trừ khi tick "Tải lại cả video đã xoá trước đây"). Bấm "Cho tải lại" để bỏ một video khỏi danh sách.</p>
-        <div id="ed-removed-list"></div>
-      </details>
-
     </section>
 
     <!-- LỊCH -->
     <section id="tab-calendar" class="tab">
-      <div class="toolbar">
-        <button class="ghost" id="cal-prev" type="button">&laquo; Tuần trước</button>
-        <button class="ghost" id="cal-today" type="button">Tuần này</button>
-        <button class="ghost" id="cal-next" type="button">Tuần sau &raquo;</button>
-        <span class="count" id="cal-range"></span>
-      </div>
-      <p class="hint" id="cal-hint">Lịch của Fanpage đang chọn ở đầu trang, giờ theo múi giờ của Page. Ngày tô xám là ngày nghỉ theo quy tắc của Page. Bài chưa đăng có nút "Đổi giờ" và "Huỷ lịch" (không kéo thả được). Muốn huỷ nhiều bài một lúc, vào mục Video, chọn Page, mở tab "Chờ đăng", tích chọn rồi bấm "Huỷ lịch".</p>
+      <header class="vh">
+        <div class="vh-t"><h1>Lịch đăng</h1><button type="button" class="scope-pill" data-scope-pill aria-haspopup="menu"></button></div>
+        <div class="cal-bar">
+          <span class="rng" id="cal-range"></span>
+          <button class="ghost" id="cal-today" type="button">Tuần này</button>
+          <button class="icon-btn" id="cal-prev" type="button" title="Tuần trước"><span data-ic="left"></span></button>
+          <button class="icon-btn" id="cal-next" type="button" title="Tuần sau"><span data-ic="right"></span></button>
+        </div>
+      </header>
+      <div class="legend" id="cal-hint"></div>
       <div id="cal-grid" class="cal"></div>
     </section>
 
     <!-- THỐNG KÊ -->
     <section id="tab-stats" class="tab">
-      <div class="toolbar">
-        <button class="ghost" id="st-refresh" type="button">Làm mới</button>
-        <span class="count" id="st-info"></span>
-      </div>
-      <p class="hint">Số liệu lấy từ dữ liệu có sẵn trong app (kết quả của lần "Kiểm tra trạng thái" gần nhất), không hỏi Facebook nên không tốn lượt gọi. Chưa có lượt xem hay like vì cần quyền Insights của Facebook.</p>
-      <div id="st-root"></div>
+      <header class="vh">
+        <div class="vh-t"><h1>Thống kê</h1><button type="button" class="scope-pill" data-scope-pill aria-haspopup="menu"></button></div>
+        <div class="actions"><span class="count" id="st-info"></span><button class="ghost" id="st-refresh" type="button"><span data-ic="refresh"></span>Làm mới</button></div>
+      </header>
+      <div id="st-root" class="stack"></div>
     </section>
 
-    <!-- FANPAGE -->
-    <section id="tab-fanpage" class="tab">
-      <div class="panel">
-        <h2>Fanpage đã kết nối</h2>
-        <p class="hint">Mỗi thư mục video thuộc đúng một Fanpage, và mỗi Page có khung giờ, giới hạn, múi giờ, kho comment riêng (Cài đặt &gt; Cài đặt Page). Xóa một Page ở đây chỉ bỏ nó khỏi app, không xóa gì trên Facebook.</p>
-        <div id="pg-list" class="pages"></div>
-        <div id="pg-empty" class="empty" hidden>Chưa có Fanpage nào. Bấm "Lấy danh sách từ Facebook" bên dưới để thêm.</div>
-      </div>
-      <div class="panel">
-        <h2>Thêm Fanpage</h2>
-        <p class="hint">Cần điền App ID, App Secret và User token ở Cài đặt &gt; Token FB trước. Khi lấy User token ở Graph API Explorer, hãy chọn tất cả Fanpage muốn quản lý trong cửa sổ cấp quyền.</p>
-        <div class="actions">
-          <button class="primary" id="pg-discover" type="button">Lấy danh sách từ Facebook</button>
-        </div>
-        <p class="msg" id="pg-msg"></p>
-        <div id="pg-cands" class="cands"></div>
-        <div class="actions" id="pg-add-row" hidden>
-          <button class="primary" id="pg-add" type="button">Thêm các Page đã chọn</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- THƯ MỤC VIDEO: nơi đăng, tạo thư mục, tự xoá -->
-    <section id="tab-folders" class="tab">
-      <h2 class="ov-title">Thư mục video</h2>
-      <p class="hint">Mỗi thư mục chứa video. Chọn nơi đăng cho từng thư mục: mỗi nền tảng tối đa một tài khoản (ví dụ một Page Facebook). Một Page có thể có nhiều thư mục, hoặc không có thư mục nào. Thư mục không chọn Page Facebook thì video của nó không hiện khi lọc theo Page ở mục Video. YouTube Shorts và TikTok: bật ở Cài đặt Page (đăng tay, app theo dõi trạng thái từng video).</p>
-      <div class="panel">
-        <h3>Tạo thư mục mới</h3>
-        <div class="row fd-create">
-          <input id="fd-new-name" maxlength="80" placeholder="Tên thư mục, ví dụ MiuMiu-2">
-          <select id="fd-new-fb" aria-label="Page Facebook cho thư mục mới"></select>
-          <button class="primary" id="fd-new-btn" type="button">Tạo thư mục</button>
-        </div>
-        <p class="msg" id="fd-new-msg"></p>
-      </div>
-      <p class="hint" id="fd-root"></p>
-      <div id="fd-list"></div>
-    </section>
-
-    <!-- CÀI ĐẶT PAGE -->
-    <section id="tab-pagesettings" class="tab">
-      <div id="ps-root" class="panel"></div>
-      <div class="panel" id="ps-folders">
-        <h2>Thư mục video của Page</h2>
-        <div id="ps-folder-list"></div>
-        <button class="ghost" id="ps-folders-open" type="button">Gán / bỏ gán thư mục, cài tự xoá</button>
-      </div>
-      <div class="panel" id="ps-pool">
-        <h2>Kho comment của Fanpage</h2>
-        <p class="hint">Lưu sẵn nhiều comment. Mỗi video, đến lúc đăng app chọn ngẫu nhiên một câu trong kho của Page này (cố gắng không trùng câu vừa dùng ngay trước đó). Câu đã chọn được giữ nguyên nếu phải thử lại. Video có comment riêng (nút "Sửa nội dung") thì dùng comment riêng.</p>
-        <p class="hint">Dùng <code>{link}</code> trong câu comment để chèn link affiliate riêng của từng video (nhập bằng CSV hoặc ở "Sửa nội dung"), ví dụ <code>Mua tại đây 👉 {link}</code>. Câu có <code>{link}</code> chỉ được dùng cho video đã có link. Câu không có <code>{link}</code> sẽ được thêm link xuống dòng cuối nếu video có link.</p>
-        <div id="pl-pool" class="pool"></div>
-        <div class="actions">
-          <button class="ghost" id="pl-add" type="button">+ Thêm comment</button>
-          <span class="count" id="pl-count"></span>
-        </div>
-        <div class="actions">
-          <button class="primary" id="pl-save" type="button">Lưu kho comment</button>
-        </div>
-        <p class="msg" id="pl-msg"></p>
-      </div>
-    </section>
-
-    <!-- CÀI ĐẶT CHUNG -->
+    <!-- CÀI ĐẶT -->
     <section id="tab-settings" class="tab">
-
-      <!-- Comment -->
-      <div id="sub-comment" class="panel subpanel active">
-        <h2>Mặc định cho mọi Fanpage</h2>
-        <p class="hint">Các giá trị dưới đây áp dụng cho Page nào chưa đặt riêng. Mỗi Page có thể đặt giới hạn, múi giờ và thời gian comment riêng ở Cài đặt &gt; Cài đặt Page. Tự động comment bật/tắt và kho comment cũng nằm ở đó. Cần quyền <code>pages_manage_engagement</code> trong token và app phải đang chạy lúc đến giờ.</p>
-        <form id="cm-form" class="form"></form>
-        <div class="actions">
-          <button class="primary" id="cm-save" type="button">Lưu</button>
-        </div>
-        <p class="msg" id="cm-msg"></p>
-      </div>
-
-      <!-- Token FB -->
-      <div id="sub-token" class="panel subpanel">
-        <h2>Token Facebook</h2>
-        <p class="hint">App ID, App Secret và User token lưu trong file <code>.env</code> trên máy bạn. Page token của từng Fanpage lưu riêng trong <code>pages.json</code>. Giao diện chỉ cho biết "đã lưu", không hiện lại giá trị.</p>
-        <form id="tok-form" class="form"></form>
-        <div class="actions">
-          <button class="primary" id="tok-save" type="button">Lưu</button>
-          <button class="ghost" id="tok-check" type="button">Kiểm tra User token</button>
-        </div>
-        <p class="msg" id="tok-msg"></p>
-        <details class="guide">
-          <summary>Cách lấy token Facebook</summary>
-          <ol>
-            <li>Mở Graph API Explorer, chọn app, thêm quyền <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>pages_manage_posts</code>, <code>publish_video</code>, <code>pages_manage_engagement</code> (cho comment), bấm Generate Access Token và chọn <b>tất cả Fanpage</b> muốn quản lý.</li>
-            <li>Dán token đó vào ô <b>User token</b>, điền <b>App ID</b> và <b>App Secret</b> (App settings &gt; Basic), bấm <b>Lưu</b>.</li>
-            <li>Sang tab <b>Fanpage</b>, bấm <b>Lấy danh sách từ Facebook</b>, tick các Page muốn dùng rồi bấm <b>Thêm</b>. App tự đổi sang token dài hạn và lưu Page token của từng Page.</li>
-            <li>User token ngắn hạn hết hạn sau khoảng 1 giờ. Khi cần thêm Page mới hoặc làm mới token, chỉ việc dán User token mới rồi lấy danh sách lại.</li>
-          </ol>
-        </details>
-      </div>
-
-      <!-- Thông báo -->
-      <div id="sub-notify" class="panel subpanel">
-        <h2>Thông báo sự cố</h2>
-        <p class="hint">App báo cho bạn khi: Page bị Facebook giới hạn tần suất, bài đăng bị lỗi, comment thất bại, Page sắp hết video, tải video bị dừng. Mỗi sự cố chỉ báo một lần trong vài giờ để không làm phiền. Cần để app đang chạy.</p>
-        <form id="nt-form" class="form"></form>
-        <div class="actions">
-          <button class="primary" id="nt-save" type="button">Lưu</button>
-          <button class="ghost" id="nt-test" type="button">Gửi thử</button>
-          <button class="ghost" id="nt-chat" type="button" title="Nhắn bot một tin trong Telegram trước, rồi bấm nút này để app tự điền chat ID">Tự lấy chat ID</button>
-        </div>
-        <p class="msg" id="nt-msg"></p>
-        <details class="guide">
-          <summary>Cách tạo bot Telegram</summary>
-          <ol>
-            <li>Trong Telegram, nhắn <b>@BotFather</b>, gõ <code>/newbot</code>, đặt tên. BotFather trả về một <b>token</b>, dán vào ô Token bot ở trên.</li>
-            <li>Mở bot vừa tạo (bấm đường dẫn BotFather đưa), bấm <b>Start</b> hoặc nhắn một tin bất kỳ.</li>
-            <li>Bấm <b>Lưu</b> rồi bấm <b>Tự lấy chat ID</b> để app tự điền, sau đó bấm <b>Gửi thử</b>.</li>
-          </ol>
-        </details>
-      </div>
-
-      <!-- Dịch phụ đề -->
-      <div id="sub-translate" class="panel subpanel">
-        <h2>Dịch phụ đề bằng AI</h2>
-        <p class="hint">Dùng khi video không phải tiếng Việt: bấm <b>Dịch tự động</b> trong hộp thoại Chỉnh sửa video. Chọn nhà cung cấp bất kỳ có API. App chỉ gửi <b>chữ của phụ đề</b> đi (không gửi video hay âm thanh). Không muốn dùng API thì vẫn dịch tay được ngay trong hộp thoại đó. Khóa API chỉ lưu trong file <code>.env</code> trên máy bạn.</p>
-        <form id="tr-form" class="form"></form>
-        <div class="actions">
-          <button class="primary" id="tr-save" type="button">Lưu</button>
-          <button class="ghost" id="tr-test" type="button" title="Dịch thử một câu bằng cài đặt đang nhập">Thử dịch</button>
-        </div>
-        <p class="msg" id="tr-msg"></p>
-        <details class="guide">
-          <summary>Điền thế nào cho từng nhà cung cấp</summary>
-          <ul>
-            <li><b>Anthropic (Claude)</b>: nhà cung cấp "Anthropic", model ví dụ <code>claude-haiku-5-5</code> (rẻ, nhanh) hoặc <code>claude-sonnet-5-5</code> (dịch tự nhiên hơn). Địa chỉ để trống.</li>
-            <li><b>OpenAI</b>: "Tương thích OpenAI", model ví dụ <code>gpt-4o-mini</code>. Địa chỉ để trống.</li>
-            <li><b>Google Gemini</b>: "Tương thích OpenAI", địa chỉ <code>https://generativelanguage.googleapis.com/v1beta/openai</code>, model ví dụ <code>gemini-2.5-flash</code>, khóa lấy ở Google AI Studio.</li>
-            <li><b>OpenRouter</b>: "Tương thích OpenAI", địa chỉ <code>https://openrouter.ai/api/v1</code>, model dạng <code>nhà/tên</code>.</li>
-            <li><b>Groq</b>: địa chỉ <code>https://api.groq.com/openai/v1</code>. <b>Chạy trên máy (Ollama)</b>: địa chỉ <code>http://localhost:11434/v1</code>, khóa để trống, model là tên model bạn đã tải (model nhỏ dịch tiếng Việt thường kém).</li>
-          </ul>
-        </details>
-      </div>
-
-      <!-- Chung -->
-      <div id="sub-general" class="panel subpanel">
-        <h2>Cài đặt chung</h2>
-        <form id="set-form" class="form"></form>
-        <div class="actions">
-          <button class="primary" id="set-save" type="button">Lưu cài đặt</button>
-        </div>
-        <p class="msg" id="set-msg"></p>
-        <div class="yt-box">
-          <h3>yt-dlp (công cụ tải video)</h3>
-          <p class="hint" id="yt-info">Đang đọc phiên bản...</p>
-          <div class="actions">
-            <button class="ghost" id="yt-update" type="button">Kiểm tra và cập nhật</button>
-            <button class="ghost" id="yt-restart" type="button" hidden>Khởi động lại app</button>
+      <header class="vh"><div class="vh-t"><h1>Cài đặt</h1></div></header>
+      <div class="set-wrap">
+        <nav class="setnav" id="setnav" aria-label="Mục cài đặt">
+          <button type="button" data-sub="pages"><span data-ic="flag"></span>Fanpage</button>
+          <button type="button" data-sub="folders"><span data-ic="folder"></span>Thư mục</button>
+          <button type="button" data-sub="post"><span data-ic="calplus"></span>Đăng bài</button>
+          <button type="button" data-sub="download"><span data-ic="download"></span>Tải video</button>
+          <button type="button" data-sub="notify"><span data-ic="bell"></span>Thông báo</button>
+        </nav>
+        <div>
+          <!-- Danh sách Fanpage + kết nối Facebook -->
+          <div id="sub-pages" class="subpanel">
+            <div id="pg-list" class="pages"></div>
+            <section class="panel stack">
+              <div><h2>Thêm Fanpage</h2><p class="hint">Dán User token của Facebook, lấy danh sách rồi chọn Fanpage muốn quản lý. Token chỉ lưu trên máy này và không bao giờ hiện lại.</p></div>
+              <form id="tok-form" class="form"></form>
+              <div class="actions">
+                <button class="primary" id="pg-discover" type="button">Lưu và lấy danh sách Fanpage</button>
+                <button class="ghost" id="tok-save" type="button">Chỉ lưu</button>
+                <button class="ghost" id="tok-check" type="button">Kiểm tra token</button>
+              </div>
+              <p class="msg" id="tok-msg"></p>
+              <div id="pg-cands" class="cands"></div>
+              <div class="actions" id="pg-add-row" hidden><button class="primary" id="pg-add" type="button">Thêm Fanpage đã chọn</button></div>
+              <details class="guide">
+                <summary>Cách lấy token Facebook</summary>
+                <ol>
+                  <li>Mở Graph API Explorer, chọn app, thêm các quyền <code>pages_show_list</code> <code>pages_read_engagement</code> <code>pages_manage_posts</code> <code>publish_video</code> <code>pages_manage_engagement</code> (quyền cuối để tự comment).</li>
+                  <li>Bấm Generate Access Token và chọn <b>tất cả Fanpage</b> muốn quản lý.</li>
+                  <li>Dán token vào ô <b>User token</b>, điền <b>App ID</b> và <b>App Secret</b> (xem ở App settings, mục Basic), rồi bấm <b>Lưu và lấy danh sách Fanpage</b>.</li>
+                  <li>User token hết hạn sau khoảng 1 giờ, nhưng app đã đổi sang token dài hạn cho từng Fanpage. Chỉ cần dán token mới khi thêm Fanpage hoặc khi token cũ hỏng.</li>
+                </ol>
+              </details>
+            </section>
           </div>
-          <p class="msg" id="yt-msg"></p>
-          <pre id="yt-log" class="log" hidden></pre>
+
+          <!-- Cài đặt riêng của một Fanpage -->
+          <div id="sub-page" class="subpanel">
+            <button class="back" type="button" id="ps-back"><span data-ic="left"></span>Tất cả Fanpage</button>
+            <div class="pd-head" id="ps-head"></div>
+            <div class="note warn" id="ps-block" hidden><span data-ic="alert"></span><div><span id="ps-block-t"></span> <button class="link" id="ps-unblock" type="button">Bỏ cảnh báo</button></div></div>
+            <section class="panel stack">
+              <h3>Khung giờ đăng</h3>
+              <div class="slots" id="ps-slots"></div>
+              <div class="row">
+                <label>Tối đa mỗi ngày <input id="ps-max" type="number" min="1" max="24"></label>
+                <div><label for="ps-off">Ngày nghỉ</label><div class="days" id="ps-off" style="margin-top:6px"></div></div>
+              </div>
+              <p class="hint">App dùng khung giờ này khi bạn chọn kiểu hẹn "Tự xếp vào khung giờ", và để tính Page còn đủ video mấy ngày.</p>
+              <p class="msg" id="psr-msg"></p>
+            </section>
+            <section class="panel stack">
+              <div><h3>Nơi đăng ngoài lịch Facebook</h3><p class="hint">Bật nơi nào thì video của Page có thêm ô trạng thái nơi đó. Bạn tự đăng, app nhắc nơi còn thiếu và giữ video lại tới khi đăng đủ.</p></div>
+              <div class="plats" id="ps-plats"></div>
+            </section>
+            <section class="panel stack">
+              <label class="sw-row"><span>Tự động comment sau khi bài đăng<small>App phải đang chạy lúc đến giờ, token cần quyền <code>pages_manage_engagement</code>.</small></span><input class="switch" id="ps-auto" type="checkbox"></label>
+              <div><h3>Kho comment</h3><p class="hint">Mỗi bài app chọn ngẫu nhiên một câu, tránh lặp câu vừa dùng.</p></div>
+              <div id="pl-pool" class="pool"></div>
+              <div class="actions">
+                <button class="ghost" id="pl-add" type="button"><span data-ic="plus"></span>Thêm câu</button>
+                <button class="primary" id="pl-save" type="button">Lưu kho comment</button>
+                <span class="count" id="pl-count"></span>
+              </div>
+              <p class="msg" id="pl-msg"></p>
+            </section>
+            <section class="panel stack">
+              <h3>Tên và hashtag</h3>
+              <div class="inline"><label>Tên hiển thị trong app <input id="ps-name" maxlength="80"></label><button class="ghost" id="ps-name-save" type="button">Lưu</button></div>
+              <div class="inline"><label>Tên kênh, tự thành hashtag cuối bài <input id="ps-user" maxlength="41" placeholder="Ví dụ TuYeuDongVat thành #TuYeuDongVat"></label><button class="ghost" id="ps-user-save" type="button">Lưu</button></div>
+              <p class="msg" id="psn-msg"></p>
+            </section>
+            <section class="panel">
+              <details>
+                <summary>Giới hạn, nhịp gửi và múi giờ riêng</summary>
+                <div class="stack">
+                  <p class="hint">Ô để trống dùng mức chung ở Cài đặt &gt; Đăng bài.</p>
+                  <div class="row">
+                    <label>Múi giờ <input id="ps-tz" list="tz-list" placeholder="Asia/Ho_Chi_Minh"><datalist id="tz-list"></datalist></label>
+                    <label>Tối đa video hẹn trong 24 giờ <input id="ps-publish_limit_24h" type="number" min="0"></label>
+                    <label>Nghỉ giữa hai video (giây) <input id="ps-delay_seconds" type="number" min="0"></label>
+                    <label>Comment sau giờ đăng (phút) <input id="ps-comment_delay_minutes" type="number" min="0"></label>
+                    <label>Nghỉ giữa hai comment (giây) <input id="ps-comment_gap_seconds" type="number" min="0"></label>
+                  </div>
+                  <div class="actions"><button class="primary" id="ps-set-save" type="button">Lưu</button><p class="msg" id="pss-msg"></p></div>
+                </div>
+              </details>
+            </section>
+            <section class="panel stack">
+              <div class="panel-head" style="margin:0"><h3>Thư mục video</h3><button class="link" id="ps-folders-open" type="button">Gán thư mục</button></div>
+              <div id="ps-folder-list"></div>
+            </section>
+            <section class="panel stack">
+              <h3>Kết nối Facebook</h3>
+              <p class="hint" id="ps-conn"></p>
+              <div class="actions"><button class="ghost" id="ps-check" type="button">Kiểm tra token</button><button class="ghost btn-bad" id="ps-del" type="button">Gỡ Fanpage khỏi app</button></div>
+              <p class="msg" id="psc-msg"></p>
+            </section>
+          </div>
+
+          <!-- Thư mục -->
+          <div id="sub-folders" class="subpanel">
+            <section class="panel stack">
+              <div><h2>Thư mục video</h2><p class="hint">Mỗi thư mục đăng lên một Fanpage, một Fanpage có thể có nhiều thư mục.</p></div>
+              <div class="row" style="align-items:end">
+                <label>Thư mục mới <input id="fd-new-name" maxlength="80" placeholder="Ví dụ MiuMiu-2"></label>
+                <label>Đăng lên <select id="fd-new-fb"></select></label>
+                <button class="primary" id="fd-new-btn" type="button">Tạo thư mục</button>
+              </div>
+              <p class="msg" id="fd-new-msg"></p>
+            </section>
+            <div id="fd-list"></div>
+          </div>
+
+          <!-- Đăng bài -->
+          <div id="sub-post" class="subpanel">
+            <section class="panel">
+              <h2>Đăng bài</h2><p class="hint">Mức chung cho mọi Fanpage. Fanpage nào cần khác thì sửa trong trang riêng của Fanpage đó.</p>
+              <form id="post-form" class="form" style="margin-top:18px"></form>
+              <div class="save-row"><button class="primary" data-save="post" type="button">Lưu</button><p class="msg" id="post-msg"></p></div>
+            </section>
+          </div>
+
+          <!-- Tải video -->
+          <div id="sub-download" class="subpanel">
+            <section class="panel">
+              <h2>Tải video</h2>
+              <form id="get-form" class="form" style="margin-top:18px"></form>
+              <div class="save-row"><button class="primary" data-save="get" type="button">Lưu</button><p class="msg" id="get-msg"></p></div>
+            </section>
+            <section class="panel yt-box">
+              <div><h2>Công cụ tải yt-dlp</h2><p class="hint" id="yt-info">Đang đọc phiên bản...</p></div>
+              <div class="actions"><button class="ghost" id="yt-update" type="button">Kiểm tra và cập nhật</button><button class="primary" id="yt-restart" type="button" hidden>Khởi động lại app</button></div>
+              <p class="msg" id="yt-msg"></p>
+              <pre id="yt-log" class="log" hidden></pre>
+            </section>
+          </div>
+
+          <!-- Thông báo -->
+          <div id="sub-notify" class="subpanel">
+            <section class="panel">
+              <h2>Thông báo sự cố</h2><p class="hint">App báo khi Page bị giới hạn, bài đăng hoặc comment lỗi, sắp hết video, lượt tải bị dừng. Mỗi chuyện chỉ báo một lần trong vài giờ.</p>
+              <form id="nt-form" class="form" style="margin-top:18px"></form>
+              <div class="save-row"><button class="primary" data-save="nt" type="button">Lưu</button><button class="ghost" id="nt-test" type="button">Gửi thử</button><button class="ghost" id="nt-chat" type="button" title="Nhắn bot một tin trong Telegram trước, rồi bấm nút này">Tự lấy chat ID</button><p class="msg" id="nt-msg"></p></div>
+              <hr>
+              <details class="guide">
+                <summary>Cách tạo bot Telegram</summary>
+                <ol>
+                  <li>Trong Telegram, nhắn <b>@BotFather</b>, gõ <code>/newbot</code>, đặt tên. BotFather trả về một <b>token</b>, dán vào ô Token bot.</li>
+                  <li>Mở bot vừa tạo, bấm <b>Start</b> hoặc nhắn một tin bất kỳ.</li>
+                  <li>Bấm <b>Lưu</b>, <b>Tự lấy chat ID</b>, rồi <b>Gửi thử</b>.</li>
+                </ol>
+              </details>
+            </section>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- NHẬT KÝ -->
     <section id="tab-jobs" class="tab">
-      <div class="panel">
-        <h2>Nhật ký tác vụ</h2>
-        <label class="fd-field">Lọc theo Fanpage <select id="jobs-page" aria-label="Lọc nhật ký theo Fanpage"></select></label>
-        <div id="jobs-list" class="jobs"></div>
-        <pre id="jobs-log" class="log" hidden></pre>
+      <header class="vh"><div class="vh-t"><h1>Nhật ký</h1><button type="button" class="scope-pill" data-scope-pill aria-haspopup="menu"></button></div></header>
+      <div class="jobs-wrap">
+        <div id="jobs-list" class="jobs panel"></div>
+        <div><pre id="jobs-log" class="log" hidden></pre><div class="empty" id="jobs-none"><span data-ic="list"></span><span>Chọn một tác vụ để xem nhật ký chi tiết.</span></div></div>
       </div>
     </section>
   </main>
+</div>
 
-  <dialog id="rt-dlg" class="modal small" aria-labelledby="rt-title">
-    <div class="sched-inner">
-      <div class="sched-head">
-        <h2 id="rt-title">Đổi giờ đăng</h2>
-        <button class="ghost" id="rt-close" type="button" aria-label="Đóng">Đóng</button>
-      </div>
-      <p class="hint" id="rt-info"></p>
-      <label>Giờ đăng mới <span class="sub" id="rt-tz"></span>
-        <input id="rt-when" type="datetime-local">
-      </label>
-      <div class="actions">
-        <button class="primary" id="rt-save" type="button">Lưu giờ mới</button>
-      </div>
+<div class="fbu-pop" id="fbu-pop" hidden role="dialog" aria-label="Lượt gọi Facebook">
+  <h3>Lượt gọi Facebook trong 60 phút qua</h3>
+  <progress id="fbu-bar" value="0" max="1"></progress>
+  <p class="fbu-line" id="fbu-main"></p>
+  <p class="fbu-line muted" id="fbu-split"></p>
+  <p class="fbu-line muted" id="fbu-fb"></p>
+  <p class="fbu-line bad" id="fbu-pause" hidden></p>
+  <button type="button" class="ghost" id="fbu-clear" hidden title="Chỉ dùng khi bạn chắc Facebook đã hết giới hạn">Bỏ trạng thái dừng</button>
+  <p class="fbu-line muted" id="fbu-cost"></p>
+  <p class="fbu-line muted">Facebook cho khoảng 200 lượt mỗi giờ và khoá cả app nếu vượt, nên app tự dừng sớm hơn. Đổi mức này ở Cài đặt &gt; Đăng bài.</p>
+</div>
+
+<!-- Đổi giờ đăng -->
+<dialog id="rt-dlg" class="modal small" aria-labelledby="rt-title">
+  <div class="dlg">
+    <div class="dlg-head"><div><h2 id="rt-title">Đổi giờ đăng</h2><p class="hint" id="rt-info"></p></div><button class="icon-btn" id="rt-close" type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body">
+      <label>Giờ đăng mới <input id="rt-when" type="datetime-local"><small id="rt-tz"></small></label>
       <p class="msg" id="rt-msg"></p>
       <pre class="log" id="rt-log" hidden></pre>
     </div>
-  </dialog>
+    <div class="dlg-foot"><button class="primary" id="rt-save" type="button">Lưu giờ mới</button></div>
+  </div>
+</dialog>
 
-  <dialog id="sched-dlg" class="modal" aria-labelledby="sched-title">
-    <div class="sched-inner" id="sched-panel">
-      <div class="sched-head">
-        <h2 id="sched-title">Lên lịch đăng lên Fanpage</h2>
-        <button class="ghost" id="sc-close" type="button" aria-label="Đóng">Đóng</button>
+<!-- Lên lịch -->
+<dialog id="sched-dlg" class="modal" aria-labelledby="sched-title">
+  <div class="dlg" id="sched-panel">
+    <div class="dlg-head"><div><h2 id="sched-title">Lên lịch đăng</h2><p class="hint" id="fb-status"></p></div><button class="icon-btn" id="sc-close" type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body">
+      <div class="note bad" id="sc-block" hidden><span data-ic="alert"></span><span id="sc-block-note"></span></div>
+      <div>
+        <select id="sc-mode" aria-label="Kiểu hẹn giờ" data-seg><option value="auto" data-icon="spark">Tự xếp vào khung giờ</option><option value="interval" data-icon="clock">Cách nhau cố định</option></select>
+        <p class="hint" id="sc-auto-hint" style="margin-top:10px"></p>
       </div>
-      <p class="hint" id="fb-status"></p>
-      <p class="hint bad" id="sc-block-note" hidden></p>
       <div class="row">
-        <label>Kiểu hẹn giờ
-          <select id="sc-mode">
-            <option value="interval">Cách nhau cố định</option>
-            <option value="auto">Tự xếp vào khung giờ của Page</option>
-          </select>
-        </label>
-        <label><span id="sc-start-label">Giờ đăng video đầu tiên</span>
-          <input id="sc-start" type="datetime-local">
-        </label>
-        <label id="sc-interval-wrap">Cách nhau (giờ)
-          <input id="sc-interval" type="number" min="0.5" step="0.5" value="6">
-        </label>
+        <label><span id="sc-start-label">Giờ đăng video đầu tiên</span><input id="sc-start" type="datetime-local"><small id="sc-tz"></small></label>
+        <label id="sc-interval-wrap">Mỗi video cách nhau (giờ)<input id="sc-interval" type="number" min="0.5" step="0.5" value="6"></label>
         <label>Thứ tự đăng
           <select id="sc-order">
             <option value="oldest">Video cũ trước</option>
             <option value="newest">Video mới trước</option>
             <option value="random">Ngẫu nhiên</option>
-            <option value="selected">Theo thứ tự tôi tích chọn</option>
-            <option value="episode">Theo thứ tự tập (phim nhiều tập)</option>
+            <option value="selected">Theo thứ tự tôi chọn</option>
           </select>
         </label>
-        <label title="Múi giờ của Page, đổi ở Cài đặt Page">Múi giờ của Page
-          <input id="sc-tz" disabled>
-        </label>
       </div>
-      <p class="hint" id="sc-auto-hint" hidden></p>
-      <label class="check" id="sc-partial-wrap" hidden>
-        <input id="sc-partial" type="checkbox">
-        <span>Nếu không đủ chỗ trống trong 29 ngày, chỉ xếp phần vừa đủ (phần còn lại để lần sau)</span>
-      </label>
-      <label class="check">
-        <input id="sc-confirm" type="checkbox">
-        <span>Tôi có quyền đăng các video đã chọn lên Fanpage đã chọn.</span>
-      </label>
-      <div class="actions">
-        <span class="count" id="sc-count">Đã chọn 0 video</span>
-        <button class="ghost" id="sc-dry" type="button">Xem trước kế hoạch</button>
-        <button class="primary" id="sc-go" type="button">Lên lịch đăng</button>
-        <button class="ghost" id="sc-cancel" type="button" hidden>Dừng</button>
-      </div>
+      <label class="check" id="sc-partial-wrap" hidden><input id="sc-partial" type="checkbox"><span>Không đủ khung giờ trống trong 29 ngày thì xếp phần vừa đủ, số còn lại để lần sau</span></label>
+      <label class="check"><input id="sc-confirm" type="checkbox"><span>Tôi có quyền đăng các video này lên Fanpage</span></label>
       <progress id="sc-bar" value="0" max="1" hidden></progress>
+      <div id="sc-plan" class="plan" hidden></div>
       <pre id="sc-log" class="log" hidden></pre>
       <p class="msg" id="sc-result" role="status"></p>
     </div>
-  </dialog>
+    <div class="dlg-foot">
+      <span class="count grow" id="sc-count"></span>
+      <button class="ghost" id="sc-cancel" type="button" hidden>Dừng</button>
+      <button class="ghost" id="sc-dry" type="button" title="Tính thử giờ đăng từng video, chưa gửi gì lên Facebook">Xem trước</button>
+      <button class="primary" id="sc-go" type="button">Lên lịch đăng</button>
+    </div>
+  </div>
+</dialog>
 
-  <dialog id="edit-dlg">
-    <form method="dialog" class="form" id="edit-form">
-      <h3>Nội dung bài đăng</h3>
-      <p class="hint">Mặc định lấy từ mô tả của video (đã có sẵn hashtag). Sửa nếu cần, nội dung này sẽ được đăng lên Fanpage.</p>
-      <label>Nội dung <textarea id="ed-caption" rows="9"></textarea></label>
-      <p class="hint" id="ed-count"></p>
-      <label>Link affiliate của video này
-        <input id="ed-link" type="url" placeholder="https://s.shopee.vn/..." maxlength="500">
+<!-- Nội dung bài đăng -->
+<dialog id="edit-dlg" class="modal" style="width:620px" aria-labelledby="edit-title">
+  <form method="dialog" class="dlg" id="edit-form">
+    <div class="dlg-head"><h2 id="edit-title">Nội dung bài đăng</h2><button class="icon-btn" value="cancel" type="submit" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body">
+      <label>Nội dung <textarea id="ed-caption" rows="10"></textarea><small id="ed-count"></small></label>
+      <label>Comment tự động sau khi đăng
+        <textarea id="ed-comment" rows="3" placeholder="Để trống: chọn ngẫu nhiên trong kho comment của Page"></textarea>
+        <small>Muốn gắn link riêng cho video này thì viết cả câu kèm link ở đây. Gõ một dấu <code>-</code> nếu không cần comment.</small>
       </label>
-      <p class="hint">Link này thay vào chỗ <code>{link}</code> trong comment của kho. Nếu câu comment không có <code>{link}</code>, link được thêm xuống dòng cuối.</p>
-      <label>Comment tự động sau khi bài đăng (link affiliate...)
-        <textarea id="ed-comment" rows="3" placeholder="Để trống = chọn ngẫu nhiên trong kho comment (Cài đặt &gt; Comment)"></textarea>
-      </label>
-      <p class="hint">Gõ một dấu <code>-</code> nếu video này không cần comment. Comment chỉ được gửi khi bật "Tự động comment" trong Cài đặt &gt; Comment.</p>
-      <div class="actions">
-        <button class="ghost" id="ed-reset" type="button" hidden>Khôi phục mặc định</button>
-        <button class="ghost" value="cancel" type="submit">Hủy</button>
-        <button class="primary" id="ed-save" type="button">Lưu</button>
-      </div>
-    </form>
-  </dialog>
+    </div>
+    <div class="dlg-foot">
+      <button class="ghost" id="ed-reset" type="button" hidden title="Lấy lại nội dung gốc từ mô tả video">Khôi phục nội dung gốc</button><span class="grow"></span>
+      <button class="ghost" value="cancel" type="submit">Đóng</button>
+      <button class="primary" id="ed-save" type="button">Lưu</button>
+    </div>
+  </form>
+</dialog>
 
-  <dialog id="ve-dlg" class="modal" aria-labelledby="ve-title">
-    <div class="sched-inner ve">
-      <div class="sched-head">
-        <h2 id="ve-title">Chỉnh sửa video</h2>
-        <button class="ghost" id="ve-close" type="button" aria-label="Đóng">Đóng</button>
-      </div>
-      <p class="hint" id="ve-name"></p>
-      <p class="hint bad" id="ve-problem" hidden></p>
-      <p class="hint bad" id="ve-locked" hidden>Video này đã lên lịch nên không chỉnh sửa được (Facebook đã nhận bản cũ). Huỷ lịch trước, chỉnh sửa xong rồi hẹn lại.</p>
-      <div class="ve-grid">
-        <div class="ve-side">
-          <div class="ve-vwrap"><video id="ve-video" controls playsinline preload="metadata"></video><div id="ve-os-cover" hidden></div><div id="ve-cap" hidden></div><div id="ve-os-box" hidden title="Vùng che sub gốc"></div><div id="ve-hook-pv" hidden></div><div id="ve-punch-pv" hidden></div></div>
-          <div class="ve-switch" role="radiogroup" aria-label="Bản xem trước">
-            <label><input type="radio" name="ve-view" value="orig" checked> Video gốc</label>
-            <label><input type="radio" name="ve-view" value="draft" id="ve-view-ed" disabled> Bản nháp (chưa duyệt)</label>
-          </div>
-          <p class="hint" id="ve-vinfo"></p>
+<!-- Video đã xoá -->
+<dialog id="rm-dlg" class="modal" aria-labelledby="rm-title">
+  <div class="dlg">
+    <div class="dlg-head"><div><h2 id="rm-title">Video đã xoá</h2><p class="hint">Khi tải, app bỏ qua các video này. Bấm "Cho tải lại" để bỏ một video khỏi danh sách.</p></div><button class="icon-btn" data-close type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body"><div id="ed-removed-list"></div></div>
+  </div>
+</dialog>
+
+<!-- Lấy link Rednote -->
+<dialog id="rn-dlg" class="modal small" aria-labelledby="rn-title">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="rn-title">Lấy link cả trang Rednote</h2><button class="icon-btn" data-close type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="dlg-body guide">
+      <ol>
+        <li>Bấm <b>Chép script</b> bên dưới.</li>
+        <li>Mở trang cá nhân Rednote trong Chrome (trang của bạn hoặc của người đã đồng ý), bấm F12, chọn tab <b>Console</b>. Chrome chặn dán thì gõ <code>allow pasting</code> rồi Enter.</li>
+        <li>Dán script, nhấn Enter. Script cuộn tới cuối trang rồi hiện nút <b>Chép</b>. Dán các link đó vào ô link.</li>
+      </ol>
+    </div>
+    <div class="dlg-foot"><button class="primary" id="rn-script-copy" type="button"><span data-ic="copy"></span>Chép script</button></div>
+  </div>
+</dialog>
+
+<!-- Chỉnh sửa video -->
+<dialog id="ve-dlg" class="modal" aria-labelledby="ve-title">
+  <div class="dlg">
+    <div class="dlg-head"><div><h2 id="ve-title">Chỉnh sửa video</h2><p class="hint" id="ve-name"></p></div><button class="icon-btn" id="ve-close" type="button" aria-label="Đóng"><span data-ic="x"></span></button></div>
+    <div class="ve-grid">
+      <div class="ve-side">
+        <div class="ve-vwrap"><video id="ve-video" controls playsinline preload="metadata"></video><div id="ve-os-cover" hidden></div><div id="ve-cap" hidden></div><div id="ve-os-box" hidden title="Vùng che sub gốc"></div><div id="ve-hook-pv" hidden></div><div id="ve-punch-pv" hidden></div></div>
+        <div class="ve-switch" role="radiogroup" aria-label="Bản xem trước">
+          <label><input type="radio" name="ve-view" value="orig" checked><span>Video gốc</span></label>
+          <label><input type="radio" name="ve-view" value="draft" id="ve-view-ed" disabled><span>Bản nháp</span></label>
         </div>
-        <div class="ve-steps">
+        <p class="hint" id="ve-vinfo"></p>
+        <p class="note bad" id="ve-problem" hidden></p>
+        <p class="note warn" id="ve-locked" hidden>Video đã lên lịch nên không sửa được, vì Facebook đã nhận bản cũ. Huỷ lịch, sửa xong rồi hẹn lại.</p>
+      </div>
+      <div class="ve-main">
+        <div class="stabs ve-tabs" id="ve-tabs" role="group" aria-label="Phần chỉnh sửa">
+          <button type="button" data-vt="subs" class="active">Phụ đề</button>
+          <button type="button" data-vt="style">Kiểu chữ</button>
+          <button type="button" data-vt="hook">Hook, chữ lớn</button>
+          <button type="button" data-vt="cover">Che sub cũ</button>
+          <button type="button" data-vt="cut">Cắt ngắn</button>
+          <button type="button" data-vt="audio">Âm thanh</button>
+          <button type="button" data-vt="look">Hình ảnh</button>
+        </div>
+
+        <div class="ve-pane active" data-vp="subs">
           <section class="ve-sec">
-            <h3>1. Phiên âm tự động</h3>
+            <h3>Phiên âm tự động</h3>
             <div class="row">
               <label>Ngôn ngữ trong video <select id="ve-lang"></select></label>
               <label id="ve-src-wrap" hidden>Phiên âm từ <select id="ve-src"><option value="auto">Giọng đọc của tôi</option><option value="video">Âm thanh của video</option></select></label>
               <button class="primary" id="ve-trans" type="button">Phiên âm</button>
             </div>
-            <p class="hint">whisper.cpp chạy ngay trên máy bạn (không gửi video đi đâu). Video dài 1 phút mất khoảng vài chục giây.</p>
+            <p class="hint">Chạy ngay trên máy bạn, video 1 phút mất vài chục giây.</p>
           </section>
           <section class="ve-sec">
-            <h3>2. Phụ đề <span class="count" id="ve-cuecount"></span></h3>
-            <p class="hint">Mỗi dòng có số thứ tự. Sửa lỗi chính tả, chỉnh giờ hiện → giờ tắt (phút:giây, ví dụ 00:01.5). Bấm ▶ để nghe lại đoạn đó.</p>
+            <h3>Các câu phụ đề <span class="count" id="ve-cuecount"></span></h3>
             <div class="actions ve-tr">
-              <label class="ve-trto">Dịch sang <select id="ve-tr-to"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="ja">Tiếng Nhật</option><option value="zh">Tiếng Trung</option></select></label>
-              <button class="ghost" id="ve-tr-auto" type="button">Dịch tự động</button>
-              <button class="ghost" id="ve-tr-copyall" type="button" title="Sao chép toàn bộ phụ đề hiện tại, mỗi câu một dòng có đánh số (1. ... 2. ...) để đem đi dịch">Sao chép tất cả</button>
-              <button class="ghost" id="ve-tr-copy" type="button" title="Sao chép toàn bộ câu gốc (đánh số) trước khi dịch" hidden>Sao chép bản gốc</button>
-              <button class="ghost" id="ve-tr-paste" type="button" title="Dán bản dịch, mỗi câu một dòng theo đúng thứ tự">Dán bản dịch…</button>
+              <select id="ve-tr-to" aria-label="Dịch sang" style="width:auto"><option value="vi">Sang tiếng Việt</option><option value="en">Sang tiếng Anh</option><option value="ja">Sang tiếng Nhật</option><option value="zh">Sang tiếng Trung</option></select>
+              <button class="ghost" id="ve-tr-auto" type="button"><span data-ic="lang"></span>Dịch tự động</button>
+              <button class="ghost" id="ve-tr-copyall" type="button" title="Chép toàn bộ phụ đề, mỗi câu một dòng có đánh số, để đem đi dịch">Chép tất cả</button>
+              <button class="ghost" id="ve-tr-copy" type="button" title="Chép các câu gốc trước khi dịch" hidden>Chép bản gốc</button>
+              <button class="ghost" id="ve-tr-paste" type="button" title="Dán bản dịch, mỗi câu một dòng theo đúng thứ tự">Dán bản dịch</button>
               <button class="ghost" id="ve-tr-undo" type="button" hidden>Trả về bản gốc</button>
             </div>
             <p class="hint" id="ve-tr-hint"></p>
             <div id="ve-tr-box" class="ve-trbox" hidden>
-              <textarea id="ve-tr-text" rows="6" placeholder="Dán bản dịch tiếng Việt. Mỗi câu một dòng, đúng thứ tự (có thể có số thứ tự đầu dòng như 1. 2. 3.)"></textarea>
-              <div class="actions"><button class="primary" id="ve-tr-apply" type="button">Áp dụng</button><button class="ghost" id="ve-tr-cancel" type="button">Hủy</button></div>
+              <textarea id="ve-tr-text" rows="6" aria-label="Bản dịch" placeholder="Mỗi câu một dòng, đúng thứ tự (có số đầu dòng như 1. 2. 3. cũng được)"></textarea>
+              <div class="actions"><button class="primary" id="ve-tr-apply" type="button">Áp dụng</button><button class="ghost" id="ve-tr-cancel" type="button">Đóng</button></div>
               <p class="msg" id="ve-tr-pmsg"></p>
             </div>
             <div id="ve-tl" class="ve-tl" hidden>
               <div class="ve-tl-bar">
-                <strong>Timeline</strong>
-                <span class="ve-tl-zoom"><button class="ghost" id="ve-tl-out" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><input id="ve-tl-z" type="range" min="0" max="100" value="0" aria-label="Phóng to timeline"><button class="ghost" id="ve-tl-in" type="button" title="Phóng to" aria-label="Phóng to">+</button><button class="ghost" id="ve-tl-fit" type="button" title="Thấy cả video">Vừa khung</button></span>
+                <strong>Dòng thời gian</strong>
+                <span class="ve-tl-zoom"><button class="ghost" id="ve-tl-out" type="button" title="Thu nhỏ">−</button><input id="ve-tl-z" type="range" min="0" max="100" value="0" aria-label="Phóng to dòng thời gian"><button class="ghost" id="ve-tl-in" type="button" title="Phóng to">+</button><button class="ghost" id="ve-tl-fit" type="button" title="Thấy cả video">Vừa khung</button></span>
                 <span class="hint" id="ve-tl-hint"></span>
               </div>
               <div class="ve-tl-scroll" id="ve-tl-scroll">
@@ -574,153 +526,152 @@
             </div>
             <div id="ve-fast" class="ve-fast" hidden>
               <div class="ve-fast-head"><strong>Đọc quá nhanh <span class="count" id="ve-fast-n"></span></strong>
-                <label title="Số ký tự (tính cả khoảng trắng) người xem phải đọc trong một giây. Phụ đề tiếng Việt dễ đọc khoảng 15–17.">Ngưỡng <input id="ve-cps-max" type="number" min="8" max="30" step="1" value="17"> ký tự/giây</label>
-                <button class="ghost" id="ve-shorten" type="button" title="Nhờ AI viết gọn các câu đỏ cho vừa ngưỡng; bạn duyệt từng câu">Viết gọn câu đỏ</button></div>
+                <label title="Số ký tự người xem phải đọc trong một giây. Phụ đề tiếng Việt dễ đọc khoảng 15 đến 17.">Ngưỡng <input id="ve-cps-max" type="number" min="8" max="30" step="1" value="17"> ký tự/giây</label>
+                <button class="ghost sm" id="ve-shorten" type="button" title="Nhờ AI viết gọn các câu đỏ, bạn duyệt từng câu">Viết gọn câu đỏ</button></div>
               <div class="ve-fast-list" id="ve-fast-list"></div>
               <p class="hint" id="ve-fast-hint"></p>
             </div>
             <div id="ve-cues" class="ve-cues"></div>
             <div class="actions">
-              <button class="ghost" id="ve-addcue" type="button">+ Thêm dòng</button>
+              <button class="ghost" id="ve-addcue" type="button"><span data-ic="plus"></span>Thêm dòng</button>
               <button class="ghost" id="ve-savecues" type="button">Lưu phụ đề</button>
             </div>
-            <div class="ve-dubbox" id="ve-dubbox">
-              <h4>Lồng tiếng bằng giọng máy (VieNeu, chạy trên máy)</h4>
-              <div class="row">
-                <label>Giọng <select id="ve-dub-voice"></select></label>
-                <button class="ghost" id="ve-dub-gen" type="button" title="Đọc mọi câu chưa có giọng; mỗi câu đọc vài lần, giữ bản whisper nghe rõ nhất">Tạo giọng các câu chưa có</button>
-                <button class="primary" id="ve-dub-build" type="button" title="Ghép giọng các câu theo giờ phụ đề thành giọng đọc ở bước 3">Ghép giọng</button>
-              </div>
-              <p class="hint" id="ve-dub-sum"></p>
-            </div>
           </section>
+          <section class="ve-sec" id="ve-dubbox">
+            <h3>Lồng tiếng bằng giọng máy</h3>
+            <div class="row">
+              <label>Giọng <select id="ve-dub-voice"></select></label>
+              <button class="ghost" id="ve-dub-gen" type="button" title="Đọc mọi câu chưa có giọng, giữ bản nghe rõ nhất">Tạo giọng câu còn thiếu</button>
+              <button class="primary" id="ve-dub-build" type="button" title="Ghép các câu theo giờ phụ đề thành giọng đọc của video">Ghép giọng</button>
+            </div>
+            <p class="hint" id="ve-dub-sum"></p>
+          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="style">
           <section class="ve-sec">
-            <h3>3. Giọng đọc / bình luận của bạn (tuỳ chọn)</h3>
-            <p class="hint">Thu giọng của bạn (điện thoại hay máy tính đều được) rồi tải lên. Giọng được trộn vào video, âm thanh gốc nhỏ lại.</p>
-            <div class="row">
-              <input id="ve-voicefile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,.opus,audio/*">
-              <button class="ghost" id="ve-voicedel" type="button" hidden>Gỡ giọng đọc</button>
+            <h3>Phụ đề in lên video</h3>
+            <label class="ve-chk"><input type="checkbox" id="ve-subs" checked> In phụ đề vào video</label>
+            <div class="ve-opts" id="ve-text-fx">
+              <label>Vị trí <select id="ve-position"><option value="bottom">Dưới</option><option value="middle">Giữa</option><option value="top">Trên</option><option value="orig">Đúng chỗ sub gốc (cần dò sub gốc)</option></select></label>
+              <label>Cỡ chữ <select id="ve-size"><option value="small">Nhỏ</option><option value="medium">Vừa</option><option value="large">Lớn</option></select></label>
+              <label title="Thời gian từng chữ là ước lượng theo độ dài chữ, nên khớp tương đối">Kiểu chữ nhảy <select id="ve-words"><option value="yellow">Trắng, chữ đang đọc vàng (nên dùng)</option><option value="black">Trắng, chữ đang đọc đen</option><option value="white">Đen, chữ đang đọc trắng</option><option value="reveal">Hiện dần từng chữ</option><option value="karaoke">Tô màu dần (kiểu cũ)</option><option value="off">Tắt, hiện cả câu</option></select></label>
+              <label>Cách hiện <select id="ve-subanim"><option value="none">Hiện thẳng</option><option value="fade">Mờ dần</option><option value="pop">Bật lên</option><option value="slide">Trượt lên</option></select></label>
+              <label>Màu chữ <select id="ve-color"><option value="white">Trắng</option><option value="yellow">Vàng</option><option value="cyan">Xanh lơ</option></select></label>
+              <label class="ve-chk"><input type="checkbox" id="ve-box"> Nền mờ sau chữ</label>
             </div>
-            <p class="hint" id="ve-voiceinfo"></p>
+            <p class="hint" id="ve-words-hint" hidden>Chữ nhảy dùng viền đậm nên Màu chữ và Nền mờ không áp dụng. Muốn dùng hai ô đó, chọn "Tô màu dần" hoặc "Tắt".</p>
           </section>
-          <section class="ve-sec" id="ve-os-sec">
-            <h3>4. Che sub gốc (nếu video đã có sub in cứng)</h3>
-            <p class="hint">Dò chữ phụ đề in sẵn trong hình (chữ trắng viền đen), rồi làm mờ chỗ đó khi xuất để phụ đề mới không chồng lên chữ cũ. Nên chọn vị trí phụ đề "Đúng chỗ sub gốc" ở bước 8.</p>
-            <div class="row">
-              <button class="ghost" id="ve-os-detect" type="button">Dò sub gốc</button>
-              <label class="ve-chk"><input type="checkbox" id="ve-hide" disabled> Che sub gốc khi xuất</label>
-            </div>
-            <p class="hint" id="ve-os-info"></p>
-            <div class="ve-opts" id="ve-os-opts" hidden>
-              <label>Cách mép trên (%) <input type="number" id="ve-os-y" min="0" max="99" step="0.5"></label>
-              <label>Chiều cao vùng che (%) <input type="number" id="ve-os-h" min="1" max="60" step="0.5"></label>
-              <label>Cách mép trái (%) <input type="number" id="ve-os-x" min="0" max="99" step="0.5"></label>
-              <label>Chiều rộng (%) <input type="number" id="ve-os-w" min="5" max="100" step="0.5"></label>
-              <label>Che <select id="ve-os-mode"><option value="ranges">Chỉ lúc có sub</option><option value="always">Suốt video</option></select></label>
-              <button class="ghost" id="ve-os-save" type="button">Lưu vùng che</button>
-            </div>
-          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="hook">
           <section class="ve-sec">
-            <h3>5. Hook 3 giây đầu (tuỳ chọn)</h3>
-            <p class="hint">Nhờ Claude (qua Claude Code trên máy bạn) đề xuất chữ hook in lên màn hình 3 giây đầu và vài câu trend, dựa trên tên video và phụ đề. Claude không xem được hình hay nghe được tiếng, nên hãy phiên âm trước để hook sát nội dung. Không có dữ liệu trend hiện tại: tự kiểm tra các câu trend trước khi dùng. Chọn, sửa rồi bấm Duyệt hook mới được in vào video.</p>
-            <div class="row">
-              <input type="text" id="ve-hook-notes" maxlength="400" placeholder="Ghi chú cho Claude (tuỳ chọn): sản phẩm, đối tượng, giọng điệu..." style="flex:1 1 260px">
-              <button class="ghost" id="ve-hook-gen" type="button">Nhờ Claude đề xuất hook</button>
-            </div>
+            <div><h3>Hook 3 giây đầu</h3><p class="hint">Chữ to in lên màn hình để giữ người xem. Claude gợi ý từ tên video và phụ đề, nên phiên âm trước để sát nội dung.</p></div>
+            <div class="row"><input type="text" id="ve-hook-notes" maxlength="400" aria-label="Ghi chú cho Claude" placeholder="Ghi chú cho Claude: sản phẩm, đối tượng, giọng điệu"><button class="ghost" id="ve-hook-gen" type="button"><span data-ic="spark"></span>Gợi ý hook</button></div>
             <p class="hint" id="ve-hook-info"></p>
             <div id="ve-hook-list"></div>
             <div id="ve-hook-extra"></div>
-            <label>Chữ hook (sửa tự do, tối đa 80 ký tự, 3 dòng) <textarea id="ve-hook-text" rows="2" maxlength="80"></textarea></label>
-            <div class="row">
-              <button class="ghost" id="ve-hook-ok" type="button">Duyệt hook</button>
-              <button class="link" id="ve-hook-clear" type="button">Bỏ hook</button>
-              <label class="ve-chk"><input type="checkbox" id="ve-hook-use" disabled> In hook ở 3 giây đầu khi xuất</label>
+            <label>Chữ hook <textarea id="ve-hook-text" rows="2" maxlength="80"></textarea><small>Tối đa 80 ký tự, 3 dòng</small></label>
+            <div class="ve-opts">
+              <label>Màu hook <select id="ve-hookcolor"><option value="white">Trắng viền đen</option><option value="yellow">Vàng</option></select></label>
+              <label>Cách hiện <select id="ve-hookanim"><option value="pop">Phóng nhẹ</option><option value="bounce">Nảy</option><option value="shake">Lắc</option><option value="fade">Mờ dần</option><option value="slide">Trượt từ trên xuống</option><option value="none">Hiện thẳng</option></select></label>
             </div>
-          </section>
-          <section class="ve-sec" id="ve-cut-sec">
-            <h3>6. Cắt ngắn <span class="count" id="ve-cut-total"></span></h3>
-            <p class="hint" id="ve-cut-hint"></p>
-            <div class="row">
-              <input type="text" id="ve-cut-notes" maxlength="400" placeholder="Ghi chú cho Claude (tuỳ chọn): giữ phần nào, bỏ phần nào..." style="flex:1 1 260px">
-              <button class="ghost" id="ve-cut-gen" type="button">Nhờ Claude đề xuất cắt</button>
-            </div>
-            <p class="hint" id="ve-cut-sum"></p>
-            <div id="ve-cut-list" class="ve-cuts"></div>
-            <div class="row">
-              <button class="ghost" id="ve-cut-add" type="button">+ Thêm đoạn</button>
-              <button class="ghost" id="ve-cut-save" type="button">Lưu đoạn cắt</button>
-              <button class="link" id="ve-cut-clear" type="button">Bỏ cắt</button>
-              <label class="ve-chk"><input type="checkbox" id="ve-cut-use" disabled> Cắt theo các đoạn này khi xuất</label>
-            </div>
+            <div class="actions"><button class="ghost" id="ve-hook-ok" type="button">Duyệt hook</button><button class="link" id="ve-hook-clear" type="button">Bỏ hook</button><label class="ve-chk"><input type="checkbox" id="ve-hook-use" disabled> In hook khi xuất</label></div>
           </section>
           <section class="ve-sec" id="ve-punch-sec">
-            <h3>7. Chữ lớn ở đoạn quan trọng <span class="count" id="ve-punch-count"></span></h3>
-            <p class="hint">Chữ to bật lên giữa màn hình ở khoảnh khắc đáng chú ý (ví dụ "CHE BẮP TAY", "LINK Ở BÌNH LUẬN"), mỗi chữ một kiểu bật và một tiếng hiệu ứng. Claude đọc tên video, phụ đề và các chỗ đổi cảnh rồi gợi ý (không xem được hình, nên xem lại từng chữ). Giờ tính theo video gốc; khi cắt ngắn, chữ tự dời theo, chữ nằm trong phần bị cắt thì bỏ.</p>
-            <div class="row">
-              <input type="text" id="ve-punch-notes" maxlength="400" placeholder="Ghi chú cho Claude (tuỳ chọn): sản phẩm, điểm muốn nhấn, chủ đề (ví dụ đi chơi Tết)..." style="flex:1 1 260px">
-              <button class="ghost" id="ve-punch-gen" type="button">Nhờ Claude gợi ý chữ lớn</button>
-            </div>
+            <div><h3>Chữ lớn ở đoạn đáng chú ý <span class="count" id="ve-punch-count"></span></h3><p class="hint">Chữ to bật lên giữa màn hình, ví dụ "CHE BẮP TAY". Giờ tính theo video gốc, cắt ngắn thì chữ tự dời theo.</p></div>
+            <div class="row"><input type="text" id="ve-punch-notes" maxlength="400" aria-label="Ghi chú cho Claude" placeholder="Ghi chú cho Claude: sản phẩm, điểm muốn nhấn"><button class="ghost" id="ve-punch-gen" type="button"><span data-ic="spark"></span>Gợi ý chữ lớn</button></div>
             <p class="hint" id="ve-punch-sum"></p>
             <div id="ve-punch-list" class="ve-cuts"></div>
-            <div class="row">
-              <button class="ghost" id="ve-punch-add" type="button">+ Thêm chữ ở chỗ đang xem</button>
-              <button class="ghost" id="ve-punch-save" type="button">Lưu chữ lớn</button>
-              <button class="link" id="ve-punch-clear" type="button">Bỏ hết</button>
-              <label class="ve-chk"><input type="checkbox" id="ve-punch-use" disabled> In chữ lớn khi xuất</label>
+            <div class="actions"><button class="ghost" id="ve-punch-add" type="button"><span data-ic="plus"></span>Thêm chữ ở chỗ đang xem</button><button class="ghost" id="ve-punch-save" type="button">Lưu chữ lớn</button><button class="link" id="ve-punch-clear" type="button">Bỏ hết</button><label class="ve-chk"><input type="checkbox" id="ve-punch-use" disabled> In chữ lớn khi xuất</label></div>
+          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="cover">
+          <section class="ve-sec" id="ve-os-sec">
+            <div><h3>Che sub in sẵn trong hình</h3><p class="hint">App dò chữ phụ đề có sẵn rồi làm mờ chỗ đó khi xuất, để phụ đề mới không chồng lên chữ cũ.</p></div>
+            <div class="actions"><button class="ghost" id="ve-os-detect" type="button"><span data-ic="search"></span>Dò sub gốc</button><label class="ve-chk"><input type="checkbox" id="ve-hide" disabled> Che sub gốc khi xuất</label></div>
+            <p class="hint" id="ve-os-info"></p>
+            <div class="ve-opts" id="ve-os-opts" hidden>
+              <label>Cách mép trên (%) <input type="number" id="ve-os-y" min="0" max="99" step="0.5"></label>
+              <label>Chiều cao (%) <input type="number" id="ve-os-h" min="1" max="60" step="0.5"></label>
+              <label>Cách mép trái (%) <input type="number" id="ve-os-x" min="0" max="99" step="0.5"></label>
+              <label>Chiều rộng (%) <input type="number" id="ve-os-w" min="5" max="100" step="0.5"></label>
+              <label>Che lúc nào <select id="ve-os-mode"><option value="ranges">Chỉ lúc có sub</option><option value="always">Suốt video</option></select></label>
+              <button class="ghost" id="ve-os-save" type="button">Lưu vùng che</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="cut">
+          <section class="ve-sec" id="ve-cut-sec">
+            <div><h3>Các đoạn giữ lại <span class="count" id="ve-cut-total"></span></h3><p class="hint" id="ve-cut-hint"></p></div>
+            <div class="row"><input type="text" id="ve-cut-notes" maxlength="400" aria-label="Ghi chú cho Claude" placeholder="Ghi chú cho Claude: giữ phần nào, bỏ phần nào"><button class="ghost" id="ve-cut-gen" type="button"><span data-ic="spark"></span>Gợi ý đoạn cắt</button></div>
+            <p class="hint" id="ve-cut-sum"></p>
+            <div id="ve-cut-list" class="ve-cuts"></div>
+            <div class="actions"><button class="ghost" id="ve-cut-add" type="button"><span data-ic="plus"></span>Thêm đoạn</button><button class="ghost" id="ve-cut-save" type="button">Lưu đoạn cắt</button><button class="link" id="ve-cut-clear" type="button">Bỏ cắt</button><label class="ve-chk"><input type="checkbox" id="ve-cut-use" disabled> Cắt theo các đoạn này khi xuất</label></div>
+          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="audio">
+          <section class="ve-sec">
+            <div><h3>Giọng đọc của bạn</h3><p class="hint">Thu bằng điện thoại hay máy tính đều được. App trộn giọng vào video và hạ âm thanh gốc xuống.</p></div>
+            <div class="actions"><button class="ghost" id="ve-voicepick" type="button"><span data-ic="upload"></span>Chọn file giọng đọc</button><input id="ve-voicefile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,.opus,audio/*" hidden><button class="ghost" id="ve-voicedel" type="button" hidden>Gỡ giọng đọc</button></div>
+            <p class="hint" id="ve-voiceinfo"></p>
+            <label id="ve-ov-wrap">Âm lượng gốc khi có giọng đọc: <span id="ve-ov-n">25%</span><input type="range" id="ve-ov" min="0" max="100" step="5" value="25"></label>
+          </section>
+          <section class="ve-sec">
+            <h3>Làm sạch và cân âm lượng</h3>
+            <div class="ve-opts">
+              <label>Làm sạch <select id="ve-aclean"><option value="off">Tắt</option><option value="light">Nhẹ, giảm ồn nền</option><option value="voice">Rõ giọng nói</option></select></label>
+              <label class="ve-chk"><input type="checkbox" id="ve-loud" checked> Cân âm lượng theo chuẩn mạng xã hội</label>
+            </div>
+            <div class="actions"><button class="ghost" id="ve-ac-scan" type="button">Phân tích âm thanh</button><button class="ghost" id="ve-ac-apply" type="button" hidden>Dùng gợi ý</button></div>
+            <p class="hint" id="ve-ac-info">Đo độ ồn, tiếng ù, tiếng xì rồi gợi ý mức làm sạch.</p>
+          </section>
+          <section class="ve-sec">
+            <h3>Tiếng hiệu ứng</h3>
+            <div class="ve-opts">
+              <label title="Tiếng tự tạo, không dính bản quyền. Đặt file riêng vào thư mục sfx/ của app để thay.">Âm lượng <select id="ve-sfx"><option value="off">Tắt</option><option value="soft">Nhỏ</option><option value="normal">Vừa</option><option value="loud">To</option></select></label>
+              <label class="ve-chk"><input type="checkbox" id="ve-sfx-scenes"> Tiếng vút ở chỗ đổi cảnh</label>
+            </div>
+          </section>
+        </div>
+
+        <div class="ve-pane" data-vp="look">
+          <section class="ve-sec">
+            <h3>Khổ và chất lượng</h3>
+            <div class="ve-opts">
+              <label title="Dọc 9:16 tối đa 90 giây khi đăng Reels. Ngang 16:9 không giới hạn 90 giây.">Khổ xuất <select id="ve-aspect"><option value="9:16">Dọc 9:16 (Reels, Shorts, TikTok)</option><option value="16:9">Ngang 16:9 (YouTube, video Facebook)</option></select></label>
+              <label>Đặt hình vào khung <select id="ve-framing"><option value="auto">Tự chọn (nên dùng)</option><option value="fit">Nền mờ, hình ở giữa</option><option value="crop">Cắt giữa cho đầy khung</option><option value="scale">Giữ nguyên, viền đen</option></select></label>
+              <label>Chất lượng <select id="ve-quality"><option value="fast">Nhẹ, file nhỏ</option><option value="standard">Chuẩn</option><option value="high">Cao, file lớn</option></select></label>
+              <label class="ve-chk" title="Tự dò viền đen quanh hình, cắt bỏ rồi phóng đầy khung"><input type="checkbox" id="ve-trim" checked> Cắt viền đen có sẵn</label>
             </div>
           </section>
           <section class="ve-sec">
-            <h3>8. Kiểu hiển thị và xuất video</h3>
-            <div class="ve-opts">
-              <label title="Dọc 9:16 cho Reels, Shorts, TikTok (tối đa 90 giây khi đăng Reels). Ngang 16:9 cho YouTube và video thường trên Facebook Page (không giới hạn 90 giây).">Khổ xuất <select id="ve-aspect"><option value="9:16">Dọc 9:16 (Reels, Shorts, TikTok)</option><option value="16:9">Ngang 16:9 (YouTube, video Facebook)</option></select></label>
-              <label>Khung hình <select id="ve-framing"><option value="auto">Tự chọn (khuyên dùng)</option><option value="fit">Nền mờ, video ở giữa</option><option value="crop">Cắt giữa cho đầy khung</option><option value="scale">Giữ nguyên, viền đen</option></select></label>
-              <label>Vị trí phụ đề <select id="ve-position"><option value="bottom">Dưới</option><option value="middle">Giữa</option><option value="top">Trên</option><option value="orig">Đúng chỗ sub gốc (cần dò sub gốc)</option></select></label>
-              <label>Cỡ chữ <select id="ve-size"><option value="small">Nhỏ</option><option value="medium">Vừa</option><option value="large">Lớn</option></select></label>
-              <label>Màu chữ <select id="ve-color"><option value="white">Trắng</option><option value="yellow">Vàng</option><option value="cyan">Xanh lơ</option></select></label>
-              <label class="ve-chk"><input type="checkbox" id="ve-trim" checked title="Video bị đóng khung đen quanh hình: tự dò và cắt bỏ rồi phóng to cho đầy khung xuất"> Cắt viền đen có sẵn trong video</label>
-              <label class="ve-chk"><input type="checkbox" id="ve-subs" checked> In phụ đề vào video</label>
-              <label class="ve-chk"><input type="checkbox" id="ve-box"> Nền mờ sau chữ</label>
-              <label class="ve-chk"><input type="checkbox" id="ve-loud" checked> Chuẩn hóa âm lượng</label>
-              <label>Làm sạch âm thanh <select id="ve-aclean"><option value="off">Tắt</option><option value="light">Nhẹ (giảm ồn nền)</option><option value="voice">Rõ giọng nói (giảm ồn + làm rõ giọng)</option></select></label>
-              <label>Chất lượng xuất <select id="ve-quality"><option value="fast">Nhẹ (file nhỏ)</option><option value="standard">Chuẩn</option><option value="high">Cao (file lớn)</option></select></label>
-              <div class="row"><button class="ghost" id="ve-ac-scan" type="button">Phân tích âm thanh</button> <button class="ghost" id="ve-ac-apply" type="button" hidden>Dùng gợi ý</button></div>
-              <p class="hint" id="ve-ac-info">Đo độ ồn nền, tiếng ù, tiếng xì rồi gợi ý chế độ làm sạch phù hợp (chạy trên máy bạn, vài giây).</p>
-              <label id="ve-ov-wrap">Âm gốc khi có giọng đọc <input type="range" id="ve-ov" min="0" max="100" step="5" value="25"> <span id="ve-ov-n">25%</span></label>
-            </div>
-            <p class="ve-fx-head"><b>Chữ và tiếng hiệu ứng</b></p>
-            <div class="ve-opts" id="ve-text-fx">
-              <label title="Chữ đang đọc đổi màu và nảy lên. Thời gian từng chữ là ước lượng theo độ dài chữ (không phải mốc giọng nói thật), nên khớp tương đối.">Kiểu chữ nhảy <select id="ve-words"><option value="yellow">Chữ trắng viền đen, chữ đang đọc vàng (khuyên dùng)</option><option value="black">Chữ trắng viền đen, chữ đang đọc đen viền trắng</option><option value="white">Chữ đen viền trắng, chữ đang đọc trắng viền đen</option><option value="reveal">Hiện dần từng chữ (trắng viền đen)</option><option value="karaoke">Tô màu dần (kiểu cũ, theo Màu chữ và Nền mờ)</option><option value="off">Tắt: hiện cả câu</option></select></label>
-              <label>Màu hook <select id="ve-hookcolor"><option value="white">Trắng viền đen</option><option value="yellow">Vàng (như cũ)</option></select></label>
-              <label title="Tiếng tự tạo, không dính bản quyền: bụp khi hook hiện, mỗi kiểu chữ lớn một tiếng, vút khi đổi cảnh. Đặt file riêng vào thư mục sfx/ của app để thay (xem README).">Tiếng hiệu ứng <select id="ve-sfx"><option value="off">Tắt</option><option value="soft">Nhỏ</option><option value="normal">Vừa</option><option value="loud">To</option></select></label>
-              <label class="ve-chk"><input type="checkbox" id="ve-sfx-scenes"> Tiếng vút ở chỗ đổi cảnh</label>
-            </div>
-            <p class="hint" id="ve-words-hint" hidden>Kiểu chữ nhảy dùng chữ có viền đậm, không nền mờ, nên ô Màu chữ và Nền mờ không áp dụng. Muốn dùng chúng, chọn "Tô màu dần" hoặc "Tắt".</p>
-            <p class="ve-fx-head"><b>Hiệu ứng hình</b> <span class="hint">(mặc định tắt; video xuất ra vẫn theo chuẩn Reels/Shorts)</span></p>
+            <h3>Hiệu ứng</h3>
             <div class="ve-opts" id="ve-fx">
-              <label class="ve-chk"><input type="checkbox" id="ve-fade"> Mờ dần đầu và cuối video</label>
-              <label title="Chỉ dùng khi bật Cắt ngắn và có từ 2 đoạn trở lên. Không làm đổi độ dài video, phụ đề vẫn khớp.">Chuyển cảnh giữa các đoạn cắt <select id="ve-xfade"><option value="none">Nối thẳng</option><option value="fade">Mờ chéo</option><option value="slide">Trượt sang trái</option><option value="flash">Lóe trắng</option><option value="black">Chớp đen</option></select></label>
-              <label>Zoom chậm <select id="ve-zoom"><option value="off">Tắt</option><option value="in">Zoom vào dần (100% → 108%)</option><option value="out">Zoom ra dần (108% → 100%)</option></select></label>
               <label>Màu <select id="ve-grade"><option value="off">Giữ nguyên</option><option value="bright">Sáng hơn</option><option value="vivid">Rực màu</option><option value="warm">Tông ấm</option><option value="cool">Tông lạnh</option><option value="contrast">Tương phản cao</option></select></label>
               <label>Tốc độ <select id="ve-speed"><option value="100">Bình thường</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option><option value="125">125%</option></select></label>
-              <label class="ve-chk" title="Phụ đề và hook vẫn đúng chiều; chữ có sẵn trong hình sẽ bị ngược"><input type="checkbox" id="ve-mirror"> Lật ngang hình</label>
-              <label>Kiểu hiện hook <select id="ve-hookanim"><option value="pop">Phóng nhẹ (như cũ)</option><option value="bounce">Nảy</option><option value="shake">Lắc</option><option value="fade">Mờ dần</option><option value="slide">Trượt từ trên xuống</option><option value="none">Hiện thẳng</option></select></label>
-              <label>Kiểu hiện phụ đề <select id="ve-subanim"><option value="none">Hiện thẳng</option><option value="fade">Mờ dần</option><option value="pop">Bật lên</option><option value="slide">Trượt lên</option></select></label>
+              <label>Zoom chậm <select id="ve-zoom"><option value="off">Tắt</option><option value="in">Zoom vào dần</option><option value="out">Zoom ra dần</option></select></label>
+              <label title="Chỉ dùng khi bật Cắt ngắn và có từ 2 đoạn trở lên">Chuyển cảnh giữa các đoạn cắt <select id="ve-xfade"><option value="none">Nối thẳng</option><option value="fade">Mờ chéo</option><option value="slide">Trượt sang trái</option><option value="flash">Loé trắng</option><option value="black">Chớp đen</option></select></label>
+              <label class="ve-chk"><input type="checkbox" id="ve-fade"> Mờ dần đầu và cuối video</label>
+              <label class="ve-chk" title="Phụ đề và hook vẫn đúng chiều, chữ có sẵn trong hình sẽ bị ngược"><input type="checkbox" id="ve-mirror"> Lật ngang hình</label>
             </div>
-            <p class="msg" id="ve-check" hidden></p>
-            <div class="actions">
-              <button class="ghost" id="ve-discard" type="button" hidden>Bỏ bản nháp</button>
-              <button class="primary danger" id="ve-approve" type="button" hidden>Duyệt &amp; thay video gốc</button>
-              <button class="primary" id="ve-render" type="button">Xuất video</button>
-            </div>
-            <progress id="ve-bar" value="0" max="100" hidden></progress>
-            <p class="msg" id="ve-msg" role="status"></p>
           </section>
         </div>
       </div>
     </div>
-  </dialog>
+    <div class="dlg-foot ve-foot">
+      <div class="grow"><progress id="ve-bar" value="0" max="100" hidden></progress><p class="msg" id="ve-check" hidden></p><p class="msg" id="ve-msg" role="status"></p></div>
+      <button class="ghost" id="ve-discard" type="button" hidden>Bỏ bản nháp</button>
+      <button class="ghost" id="ve-render" type="button">Xuất video</button>
+      <button class="primary" id="ve-approve" type="button" hidden>Duyệt, thay video gốc</button>
+    </div>
+  </div>
+</dialog>
 
-  <div class="toast" id="toast" hidden></div>
-  <script src="/static/app.js"></script>
+<script src="/static/ui.js"></script>
+<script src="/static/app.js"></script>
 </body>
 </html>

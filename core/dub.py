@@ -2,7 +2,7 @@
 
 Mỗi câu một file giọng trong `_tts/` của video, nên sửa một câu chỉ cần đọc lại câu đó. Giọng được khóa theo
 (giọng, chữ cần đọc): đổi giờ câu không phải đọc lại, đổi chữ thì câu đó thành "cần đọc lại".
-Ghép xong ra `voice.wav` (giờ theo video gốc) = giọng đọc ở bước 3, nên cắt ngắn / tốc độ / âm lượng gốc dùng lại như cũ.
+Ghép xong ra `voice.wav` (giờ theo video gốc) = giọng đọc ở tab Âm thanh, nên cắt ngắn / tốc độ / âm lượng gốc dùng lại như cũ.
 
 dub.json: {"voice", "say": {chữ phụ đề: chữ đọc}, "takes": {khóa: {"file", "voice", "text", "duration", "clarity", "speed", "made_at"}},
            "built_at", "built_sig"}
@@ -311,7 +311,7 @@ def build_job(job, rel: str) -> str:
         d["built_at"], d["built_sig"] = datetime.now(timezone.utc).isoformat(), p["sig"]
         _save(folder, d)
         over = sum(1 for x in rows if x["status"] == "over")
-        msg = f"Đã ghép {len(rows)} câu thành {VOICE_OUT} (bước 3 Giọng đọc). Hạ âm lượng gốc ở phần Âm thanh rồi Xuất video."
+        msg = f"Đã ghép {len(rows)} câu thành {VOICE_OUT}, dùng làm giọng đọc của video. Hạ âm lượng gốc ở tab Âm thanh rồi Xuất video."
         if missing:
             msg += f" {missing} câu chưa có giọng nên bị bỏ qua."
         if over:

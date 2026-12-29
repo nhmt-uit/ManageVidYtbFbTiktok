@@ -109,7 +109,7 @@ def blocked_reason(folder: Path) -> str:
 
 # ---------- Nội dung để copy ----------
 def texts(folder: Path) -> dict:
-    """Tiêu đề (dòng đầu của nội dung đăng, bỏ hashtag), hashtag (tên kênh đứng đầu), cả nội dung,
+    """Tiêu đề (title.txt, không có thì dòng đầu của nội dung đăng; bỏ hashtag), hashtag (tên kênh đứng đầu), cả nội dung,
     và "combo" = tiêu đề + hashtag trên một dòng để chép một lần."""
     from . import library
     caption = library.build_caption(folder)
@@ -119,14 +119,16 @@ def texts(folder: Path) -> dict:
     ch = pages.channel_tag(library.page_of_video(folder))
     if ch:
         tags = [ch] + [t for t in tags if t.lower() != ch.lower()]
-    title = ""
-    for line in caption.splitlines():
-        t = re.sub(r"\s+", " ", library.HASHTAG_RE.sub("", line)).strip()
-        if t:
-            title = t
-            break
+    # Tiêu đề thật là title.txt (ngắn). Dòng đầu của mô tả thường là cả đoạn dài, lấy nó làm tiêu đề thì nút
+    # "Copy tiêu đề + hashtag" ra gần giống "Copy cả bài". Chỉ khi không có title.txt mới lấy dòng đầu nội dung.
+    def clean(line: str) -> str:
+        return re.sub(r"\s+", " ", library.HASHTAG_RE.sub("", line)).strip()
+    title = clean(library._read(folder / "title.txt"))
     if not title:
-        title = library._read(folder / "title.txt")
+        for line in caption.splitlines():
+            title = clean(line)
+            if title:
+                break
     hashtags = " ".join(tags)
     combo = " ".join(x for x in (title, hashtags) if x)
     return {"title": title, "title_len": len(title), "title_max": YT_TITLE_MAX, "hashtags": hashtags, "caption": caption,

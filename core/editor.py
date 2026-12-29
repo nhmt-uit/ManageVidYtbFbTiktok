@@ -442,7 +442,7 @@ def status(rel: str) -> dict:
     if not (isinstance(saved, dict) and saved.get("aspect")) and reelcheck.kind_of(src.get("width") or 0, src.get("height") or 0) == "landscape":
         settings["aspect"] = "16:9"   # video gốc ngang, chưa chọn khổ lần nào: mặc định xuất ngang (YouTube, video Facebook)
     return {"rel": rel, "tools": t, "source": src, "cues": subs["cues"], "language": subs.get("language", ""),
-            "transcribed": bool(subs.get("created_at")), "voice": voice_info(folder), "draft": dr, "translate": {k: v for k, v in translate.settings().items() if k != "base"}, "translated_to": subs.get("translated_to", ""),
+            "transcribed": bool(subs.get("created_at")), "voice": voice_info(folder), "draft": dr, "translate": translate.settings(), "translated_to": subs.get("translated_to", ""),
             "translator": subs.get("translator", ""),
             "shorten": _clean_shorten(subs.get("shorten"), clean_cues(subs["cues"], 0.0)) if subs["cues"] else [],
             "approved": _read_json(folder / APPROVED).get("approved_at", ""), "settings": settings,

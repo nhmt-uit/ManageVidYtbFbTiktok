@@ -252,7 +252,7 @@ def due_for_delete(folder: Path, days: int, now: datetime | None = None) -> bool
         sched = json.loads((folder / "scheduled.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    if not isinstance(sched, dict):
+    if not isinstance(sched, dict) or sched.get("hold_delete"):   # hold_delete: bài đăng tay cũ, chờ bạn xem rồi xoá tay (handpost.py)
         return False
     now = now or datetime.now().astimezone()
     posted = _parse_time(sched.get("scheduled_for"))

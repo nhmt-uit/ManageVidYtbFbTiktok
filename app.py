@@ -12,8 +12,8 @@ from datetime import datetime
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 
-from core import affiliate, commenter, editor, series, translate, config, downloader, fbgate, library, manage, notify, pages, planner, publish, reelcheck, scheduler, stats, stock, tokens, ytdlp_update
-from core import dub, linkfile, removed, videofile, xpost
+from core import commenter, editor, translate, config, downloader, fbgate, library, manage, notify, pages, planner, publish, reelcheck, scheduler, stats, stock, tokens, ytdlp_update
+from core import dub, handpost, linkfile, removed, videofile, xpost
 from core.jobs import manager
 
 config.load_env()
@@ -283,27 +283,6 @@ def api_rednote_script():
     return resp
 
 
-@app.post("/api/series/set")
-def api_series_set():
-    """Sửa tay phim/tập của video (khi tự nhận từ tiêu đề bị sai). name "" hoặc episode null = quay về tự nhận."""
-    d = body()
-    rels = d.get("rels")
-    if not isinstance(rels, list) or not rels or len(rels) > 1000 or not all(isinstance(r, str) for r in rels):
-        return err("Chưa chọn video.")
-    set_name, set_episode = "name" in d, "episode" in d
-    if not (set_name or set_episode):
-        return err("Không có gì để sửa.")
-    if set_episode and len(rels) != 1:
-        return err("Số tập chỉ sửa cho từng video một.")
-    try:
-        folders = [library.resolve(r) for r in rels]
-        for f in folders:
-            series.write_override(f, d.get("name"), d.get("episode"), set_name, set_episode)
-    except ValueError as e:
-        return err(str(e), 400)
-    return jsonify({"ok": True, "count": len(folders)})
-
-
 @app.get("/media/<path:rel>")
 def media(rel):
     """Phát video.mp4; thêm ?draft=1 để xem bản nháp chưa duyệt."""
@@ -558,18 +537,6 @@ def api_edit_hook_save():
         return err(str(e), 404)
 
 
-@app.post("/api/translate/test")
-def api_translate_test():
-    """Dịch thử một câu bằng cấu hình đang lưu để kiểm tra khóa, địa chỉ và model."""
-    cfg = translate.settings()
-    if not cfg["ok"]:
-        return err(cfg["problem"], 409)
-    try:
-        return jsonify({"ok": True, "sample": translate.test_connection(), "label": cfg["label"], "model": cfg["model"]})
-    except translate.TranslateError as e:
-        return err(str(e), 502)
-
-
 @app.post("/api/edit/subs")
 def api_edit_subs():
     d = body()
@@ -670,11 +637,6 @@ def api_save_text():
             commenter.save_video_comment(library.resolve(data.get("rel", "")), data.get("comment", ""))
     except ValueError as e:
         return err(str(e), 404)
-    try:
-        if "affiliate" in data:
-            commenter.save_link(library.resolve(data.get("rel", "")), data.get("affiliate", ""))
-    except ValueError as e:
-        return err(str(e), 400)
     return jsonify({"ok": True})
 
 
@@ -742,16 +704,6 @@ def api_save_comment_pool(page_id):
     return jsonify({"ok": True, "items": pages.save_pool(page_id, items)})
 
 
-@app.post("/api/affiliate-import")
-def api_affiliate_import():
-    text = body().get("csv", "")
-    if not isinstance(text, str) or not text.strip():
-        return err("File CSV trống.")
-    if len(text) > 2_000_000:
-        return err("File CSV quá lớn.")
-    return jsonify({"ok": True, **affiliate.import_csv(text)})
-
-
 @app.post("/api/status/check")
 def api_status_check():
     """Hỏi Facebook trạng thái mọi video đã hẹn giờ của Page (trừ bài đã đăng), lần lượt từng video, chạy nền."""
@@ -761,15 +713,17 @@ def api_status_check():
     if page_id and not page:
         return err("Fanpage không tồn tại.", 404)
     if manager.has_running("status-check"):
-        return err("Đang có một đợt kiểm tra trạng thái chạy. Xem tiến độ ở tab Nhật ký.")
+        return err("Đang có một đợt kiểm tra trạng thái chạy. Xem tiến độ ở mục Nhật ký.")
     folders = commenter.pending_folders(page_id)
-    if not folders:
+    hand = handpost.is_hand_page(page) and bool(page.get("token"))   # Page đăng tay: tìm thêm bài đã lên Page mà app chưa nhận
+    if not folders and not hand:
         return jsonify({"ok": True, "job": None, "result": "Không có video nào cần kiểm tra (chưa có bài hẹn giờ, hoặc đều đã đăng)."})
     why = fbgate.why_not(1, "user", commenter.CHECK_RESERVE())
     if why:
         return err("Chưa kiểm tra gì. " + why, 429)
     label = pages.label(page) if page else "mọi Fanpage"
-    job = manager.start("status-check", f"Kiểm tra trạng thái đăng: {len(folders)} video, {label}", commenter.check_many, folders, page_id=page_id)
+    job = manager.start("status-check", f"Kiểm tra trạng thái đăng: {len(folders)} video, {label}",
+                        handpost.check_page if hand else commenter.check_many, *((page, folders) if hand else (folders,)), page_id=page_id)
     return jsonify({"ok": True, "job": job.id, "total": len(folders)})
 
 
@@ -1083,7 +1037,7 @@ def api_capacity():
         return err("Số ngày phải từ 1 đến 28.")
     rules = planner.rules_of(page)
     if not rules["slots"]:
-        return err("Page này chưa có khung giờ đăng nên chưa biết mỗi ngày đăng mấy bài. Vào Cài đặt > Cài đặt Page > Quy tắc đăng để thêm khung giờ.")
+        return err("Page này chưa có khung giờ đăng nên chưa biết mỗi ngày đăng mấy bài. Vào Cài đặt > Fanpage, bấm vào tên Page để thêm khung giờ.")
     per_day = planner.posts_per_day(rules)
     cap = pages.effective(page)["publish_limit_24h"]
     cap_left = max(0, cap - len(scheduler.recent_created(page["id"]))) if cap else None
@@ -1170,7 +1124,6 @@ def api_download():
         return err("Số video không hợp lệ.")
     folder = (d.get("folder") or "").strip()
     note = (d.get("note") or "").strip()[:500]
-    fmt = "audio" if d.get("format") == "audio" else "video"
     content = d.get("content") if d.get("content") in downloader.CONTENT_CHOICES else "all"   # Rednote: all | video | images
     again = bool(d.get("redownload_removed"))   # tải lại cả video đã tải và xoá trước đây
     page_id = str(d.get("page_id") or "")   # trống = tải không gắn Fanpage, lưu vào thư mục chưa thuộc Page nào
@@ -1194,7 +1147,7 @@ def api_download():
         return err("File .txt chưa được chọn qua nút Mở file .txt (app vừa khởi động lại?). Mở lại file rồi tải.")
     if manager.has_running("download"):
         return err("Đang có một tác vụ tải chạy. Đợi nó xong hoặc dừng lại.")
-    job = manager.start("download", f"Tải {'MP3' if fmt == 'audio' else 'video'} {('cho ' + pages.label(page)) if page else '(không gắn Fanpage)'}: {url.splitlines()[0]}" + (f" (+{len(url.splitlines()) - 1} link)" if "\n" in url else ""), downloader.run, url, folder, kind, limit, note, page_id, fmt, content, txt_paths, again, page_id=page_id)
+    job = manager.start("download", f"Tải video {('cho ' + pages.label(page)) if page else '(không gắn Fanpage)'}: {url.splitlines()[0]}" + (f" (+{len(url.splitlines()) - 1} link)" if "\n" in url else ""), downloader.run, url, folder, kind, limit, note, page_id, content, txt_paths, again, page_id=page_id)
     return jsonify({"job": job.id})
 
 
@@ -1236,15 +1189,15 @@ def api_schedule():
         except ValueError as e:
             return err(str(e), 404)
     if foreign:
-        return err(f"{len(foreign)} video không thuộc Fanpage này (mỗi thư mục chỉ thuộc một Page). Tải lại trang Thư viện rồi chọn lại.")
-    order = d.get("order") if d.get("order") in ("oldest", "newest", "random", "selected", "episode") else "oldest"
+        return err(f"{len(foreign)} video không thuộc Fanpage này (mỗi thư mục chỉ thuộc một Page). Tải lại trang rồi chọn lại.")
+    order = d.get("order") if d.get("order") in ("oldest", "newest", "random", "selected") else "oldest"
     if mode == "auto" and not planner.rules_of(page)["slots"]:
-        return err("Page này chưa có khung giờ đăng. Vào Cài đặt > Cài đặt Page > Quy tắc đăng để thêm, hoặc chọn kiểu hẹn cách nhau cố định.")
+        return err("Page này chưa có khung giờ đăng. Vào Cài đặt > Fanpage, bấm vào tên Page để thêm, hoặc chọn kiểu hẹn cách nhau cố định.")
     blocked = pages.blocked_until(page)
     if blocked and not dry_run:
         return err(
             f"Facebook đang giới hạn tần suất đăng của Page này, dự kiến đến {blocked.astimezone():%H:%M %d/%m}. "
-            "Hãy đợi rồi hẹn tiếp để tránh bị chặn lâu hơn, hoặc bấm \"Bỏ cảnh báo\" ở Cài đặt > Cài đặt Page nếu chắc chắn đã hết bị chặn."
+            "Hãy đợi rồi hẹn tiếp để tránh bị chặn lâu hơn, hoặc bấm \"Bỏ cảnh báo\" ở Cài đặt > Fanpage nếu chắc chắn đã hết bị chặn."
         )
     why = "" if dry_run else fbgate.why_not(fbgate.COSTS["schedule"])
     if why:
